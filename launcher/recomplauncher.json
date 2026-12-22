@@ -1,0 +1,312 @@
+{
+  "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
+  "format": 1,
+  "repo": "-/velo",
+  "inputs": [
+    {
+      "id": "game",
+      "label": "Your extracted Xbox Series X|S game folder (contains MicrosoftGame.config)",
+      "help": "Select the folder containing your legitimately owned game files.",
+      "role": "game",
+      "formats": [
+        {
+          "type": "folder"
+        }
+      ],
+      "check": {
+        "file": "MicrosoftGame.config"
+      }
+    }
+  ],
+  "start": {
+    "program": [
+      "velo-launcher.exe"
+    ],
+    "args": [
+      "--play"
+    ],
+    "env": {
+      "VELO_DATA_DIR": "{data}/data",
+      "VELO_CACHE_DIR": "{data}/cache-v07"
+    }
+  },
+  "saves": [
+    "{data}/data",
+    "{install}/velo.toml"
+  ],
+  "config": [
+    {
+      "id": "main",
+      "format": "toml",
+      "file": [
+        {
+          "path": "{install}/velo.toml"
+        }
+      ],
+      "game_path": "meta/game_dir",
+      "always": {
+        "meta/setup_done": "true"
+      },
+      "ensure": {
+        "meta/schema_version": "1",
+        "meta/profile": "\"ps5-pro\"",
+        "meta/console": "\"series-x\""
+      }
+    }
+  ],
+  "settings": [
+    {
+      "id": "profile",
+      "label": "Quality Preset",
+      "group": "Graphics",
+      "help": "Selects a tuned quality profile. Full launcher settings remain available in velo.toml.",
+      "choices": [
+        {
+          "label": "Low-End PC (6 GB)",
+          "set": {
+            "meta/profile": "\"low-end\"",
+            "meta/console": "\"series-s\""
+          }
+        },
+        {
+          "label": "Low Spec (8 GB / 16 GB RAM)",
+          "set": {
+            "meta/profile": "\"low-spec\"",
+            "meta/console": "\"series-s\""
+          }
+        },
+        {
+          "label": "Series S",
+          "set": {
+            "meta/profile": "\"series-s\"",
+            "meta/console": "\"series-s\""
+          }
+        },
+        {
+          "label": "Series X",
+          "set": {
+            "meta/profile": "\"series-x\"",
+            "meta/console": "\"series-x\""
+          }
+        },
+        {
+          "label": "PS5 Pro",
+          "set": {
+            "meta/profile": "\"ps5-pro\"",
+            "meta/console": "\"series-x\""
+          }
+        },
+        {
+          "label": "High-End PC",
+          "set": {
+            "meta/profile": "\"high-end\"",
+            "meta/console": "\"series-x\""
+          }
+        }
+      ],
+      "defaults": {
+        "meta/profile": "\"ps5-pro\"",
+        "meta/console": "\"series-x\""
+      }
+    },
+    {
+      "id": "resolution",
+      "label": "Resolution",
+      "group": "Display",
+      "help": "Match monitor uses your display's native resolution (including 16:10 and ultrawide on Series X).",
+      "choices": [
+        {
+          "label": "Match monitor",
+          "set": {
+            "display/resolution": "\"match_monitor\""
+          }
+        },
+        {
+          "label": "1920x1080",
+          "set": {
+            "display/resolution": "\"1920x1080\""
+          }
+        },
+        {
+          "label": "1920x1200 (16:10)",
+          "set": {
+            "display/resolution": "\"1920x1200\""
+          }
+        },
+        {
+          "label": "2560x1440",
+          "set": {
+            "display/resolution": "\"2560x1440\""
+          }
+        },
+        {
+          "label": "2560x1600 (16:10)",
+          "set": {
+            "display/resolution": "\"2560x1600\""
+          }
+        },
+        {
+          "label": "3440x1440",
+          "set": {
+            "display/resolution": "\"3440x1440\""
+          }
+        },
+        {
+          "label": "3840x2160",
+          "set": {
+            "display/resolution": "\"3840x2160\""
+          }
+        }
+      ],
+      "defaults": {
+        "display/resolution": "\"match_monitor\""
+      }
+    },
+    {
+      "id": "upscaler",
+      "label": "Upscaler",
+      "group": "Graphics",
+      "help": "DLSS options require an NVIDIA RTX GPU. FSR and XeSS work on all GPUs.",
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "graphics/upscaler": "\"off\""
+          }
+        },
+        {
+          "label": "DLSS",
+          "set": {
+            "graphics/upscaler": "\"dlss\""
+          }
+        },
+        {
+          "label": "DLSS Ray Reconstruction",
+          "set": {
+            "graphics/upscaler": "\"dlss-rr\""
+          }
+        },
+        {
+          "label": "FSR",
+          "set": {
+            "graphics/upscaler": "\"fsr\""
+          }
+        },
+        {
+          "label": "XeSS",
+          "set": {
+            "graphics/upscaler": "\"xess\""
+          }
+        }
+      ],
+      "defaults": {
+        "graphics/upscaler": "\"dlss-rr\""
+      }
+    },
+    {
+      "id": "frame_generation",
+      "label": "Frame Generation",
+      "group": "Graphics",
+      "help": "Generates extra frames for smoother motion when an upscaler is active.",
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "graphics/frame_generation": "\"off\""
+          }
+        },
+        {
+          "label": "2x",
+          "set": {
+            "graphics/frame_generation": "\"2x\""
+          }
+        },
+        {
+          "label": "3x",
+          "set": {
+            "graphics/frame_generation": "\"3x\""
+          }
+        },
+        {
+          "label": "4x",
+          "set": {
+            "graphics/frame_generation": "\"4x\""
+          }
+        }
+      ],
+      "defaults": {
+        "graphics/frame_generation": "\"off\""
+      }
+    },
+    {
+      "id": "vsync",
+      "label": "VSync",
+      "group": "Display",
+      "help": "Prevents screen tearing during motion.",
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "display/vsync": "false"
+          }
+        },
+        {
+          "label": "On",
+          "set": {
+            "display/vsync": "true"
+          }
+        }
+      ],
+      "defaults": {
+        "display/vsync": "false"
+      }
+    },
+    {
+      "id": "hdr",
+      "label": "HDR",
+      "group": "Display",
+      "help": "Enables high dynamic range output on HDR displays.",
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "display/hdr": "false"
+          }
+        },
+        {
+          "label": "On",
+          "set": {
+            "display/hdr": "true"
+          }
+        }
+      ],
+      "defaults": {
+        "display/hdr": "false"
+      }
+    }
+  ],
+  "folders": {
+    "logs": [
+      {
+        "path": "{install}/logs"
+      }
+    ],
+    "mods": [
+      {
+        "path": "{install}/mods"
+      }
+    ]
+  },
+  "actions": [
+    {
+      "id": "mods",
+      "label": "Open Mods Folder",
+      "open": "mods"
+    },
+    {
+      "id": "logs",
+      "label": "Open Logs Folder",
+      "open": "logs"
+    }
+  ]
+}

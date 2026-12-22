@@ -1,0 +1,121 @@
+[workspace]
+resolver = "3"
+members = ["crates/*", "apps/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+license = "GPL-3.0-or-later"
+publish = false
+
+[workspace.dependencies]
+# Internal crates
+velo-settings-core = { path = "crates/velo-settings-core" }
+velo-core = { path = "crates/velo-core" }
+velo-pe = { path = "crates/velo-pe" }
+velo-loader = { path = "crates/velo-loader" }
+velo-hle = { path = "crates/velo-hle" }
+velo-gpu = { path = "crates/velo-gpu" }
+velo-shader = { path = "crates/velo-shader" }
+velo-formats = { path = "crates/velo-formats" }
+velo-deflate = { path = "crates/velo-deflate" }
+velo-pipeline = { path = "crates/velo-pipeline" }
+velo-game = { path = "crates/velo-game" }
+velo-recomp = { path = "crates/velo-recomp" }
+velo-tracy = { path = "crates/velo-tracy" }
+velo-ui = { path = "crates/velo-ui" }
+velo-ui-d3d12 = { path = "crates/velo-ui-d3d12" }
+velo-ingame-ui = { path = "crates/velo-ingame-ui" }
+velo-weather = { path = "crates/velo-weather" }
+
+# External crates
+anyhow = "1.0.104"
+thiserror = "2.0.21"
+clap = { version = "4.6.9", features = ["derive"] }
+tracing = "0.1.44"
+tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
+object = { version = "0.41.0", default-features = false, features = ["read_core", "pe", "coff", "archive", "std"] }
+windows-sys = "0.61.2"
+windows = "0.62.2"
+windows-core = "0.62.2"
+blake3 = "1.8.7"
+unicode-ident = "1.0.27"
+memchr = "2.8.3"
+# x86-64 instruction decoding, for the loader's search of title code (MIT).
+iced-x86 = { version = "1.22.0", default-features = false, features = ["std", "decoder", "instr_info"] }
+# SIMD-accelerated pure-Rust zlib/deflate (Zlib license, runtime AVX2/SSE4.2 dispatch).
+zlib-rs = { version = "0.6.8", default-features = false, features = ["std"] }
+walkdir = "2.5.1"
+# Opus decoding for the console's audio decoder (BSD-3-Clause, pure Rust).
+opus-pure = "0.2.4"
+# The `velo` binary's global allocator (MIT; Microsoft's mimalloc, built from C/C++ source, no malloc override).
+mimalloc = { version = "0.1.52", default-features = false }
+bytemuck = { version = "1.25", features = ["derive"] }
+fontdue = "0.9"
+png = "0.18"
+sha2 = "0.10"
+
+[workspace.lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+unused_must_use = "deny"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+type_complexity = "allow"
+needless_range_loop = "allow"
+chunks_exact_to_as_chunks = "allow"
+sliced_string_as_bytes = "allow"
+collapsible_match = "allow"
+manual_clamp = "allow"
+implicit_saturating_sub = "allow"
+min_max = "allow"
+undocumented_unsafe_blocks = "allow"
+
+[profile.dev.package."*"]
+# Dependencies (hashing, parsing) are hot paths when chewing through
+# gigabytes of game data; keep them fast even in debug builds.
+opt-level = 2
+
+[profile.dev.package.velo-ui]
+opt-level = 2
+
+[profile.dev.package.velo-ui-d3d12]
+opt-level = 2
+
+[profile.dev.package.velo-ingame-ui]
+opt-level = 2
+
+# Keep the pipeline contract matrix fast in the test profile.
+[profile.test.package.velo-settings-core]
+opt-level = 2
+
+[profile.release]
+debug = "line-tables-only"
+# Across crates: every title call enters `velo-hle` and crosses into
+# `velo-gpu`, and without this nothing is inlined over that line.
+lto = "thin"
+
+# The development build: release code generation plus the `diagnostics`
+# feature (`cargo build --profile diag -p velo --features diagnostics`),
+# kept in its own folder so it does not evict the plain release build.
+[profile.diag]
+inherits = "release"
+
+# The profiling build: release code generation plus the `tracy` feature
+# (`cargo build --profile tracy -p velo --features tracy`), in its own
+# folder beside release and diag.
+[profile.tracy]
+inherits = "release"
+
+# Maximum cross-crate optimization (Fat LTO + single codegen unit).
+[profile.dist]
+inherits = "release"
+lto = "fat"
+codegen-units = 1
+
+# Zen 5 canonical Fat-LTO release profile (matches build_pgo_znver5.sh / mt6-merged).
+[profile.release-znver5]
+inherits = "release"
+lto = "fat"
+codegen-units = 1

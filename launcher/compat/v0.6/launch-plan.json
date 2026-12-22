@@ -1,0 +1,1300 @@
+{
+  "protocol": "run-v1",
+  "title": "title.exe",
+  "sources": {
+    "launch.ps1": "953b28214ea51d3bfc3f2e388774efbba3b2a1bfca4f6ecb2cee6ad2532f9e4d",
+    "tracks.ps1": "c3f47301deea0da6fa55a738408f3a4282504d65bb626f516076b9f4c84a0c30",
+    "gamesettings.ps1": "50f66a72d9b4336167f852685650ec8c6e79ab8a7a0a16d29dd24e3200c9c144",
+    "setup.ps1": "18f85345b61e01c6bb1d33985c81e027483a981a298db8463871271711fbe71e",
+    "launcher.ps1": "3be7aee841168628f3f9a41ec76ae98e8bf1de74caf5879ab5d51a97003beee6"
+  },
+  "paths": {
+    "VELO_CACHE_DIR": "cache-v06",
+    "VELO_DATA_DIR": "data",
+    "VELO_DLSS_PATH": "bin/dlss",
+    "VELO_FSR_PATH": "bin/fsr",
+    "VELO_HDR_SHOTS": "hdrcalibration",
+    "VELO_SCREENSHOTS": "screenshots",
+    "VELO_SDL_PATH": "bin",
+    "VELO_STREAMLINE_DIR": "bin/streamline"
+  },
+  "defaults": {
+    "VELO_BUDGET_ZERO_AT_CLOSE": "1",
+    "VELO_COPY_MEMO": "0",
+    "VELO_CS_S23_SINGLE_BANK": "1",
+    "VELO_CS_SINGLE_ROOT": "1",
+    "VELO_DEEP_BARRIERS": "0",
+    "VELO_DESC_READ_YIELD": "1",
+    "VELO_DISCARD_ZERO": "auto",
+    "VELO_DLSS_REACTIVE": "0",
+    "VELO_DXCACHE_MAX_AGE_S": "95",
+    "VELO_DXCACHE_WS_TRIM": "once",
+    "VELO_FLM3": "1",
+    "VELO_HEAP_AHEAD": "0",
+    "VELO_HELD_LATELY_64": "1",
+    "VELO_INPLACE": "0",
+    "VELO_PLANE_MAIN_HEAP": "1",
+    "VELO_PROMO_FAST_USE_AT": "1",
+    "VELO_RECOMP": "0",
+    "VELO_REPLACE_SIG_GUARD": "1",
+    "VELO_RT_OWN_COMPACTION": "1",
+    "VELO_SENDPREP": "0",
+    "VELO_SHADER_D2": "1",
+    "VELO_SINGLE_READ_STAND": "1",
+    "VELO_SWAPCHAIN_BUFFERS": "3",
+    "VELO_TABLE_MEMO": "1",
+    "VELO_TEXTURE_BIAS": "auto",
+    "VELO_TTAS_SPIN_CAP": "1024",
+    "VELO_W32_PRESSURE_HOIST": "1",
+    "VELO_W4_GUEST_READ_FAST": "1",
+    "VELO_W4_PLACED_SRV_CACHE": "1",
+    "VELO_W4_STAGE_ELIDE": "1",
+    "VELO_XMA_SIMD": "1",
+    "VELO_PREWARM_TIER": "full",
+    "VELO_KEEP_DRAWN_PIPELINES": "1",
+    "VELO_SHADER_DENSE_USER_DATA": "1",
+    "VELO_JOIN_WAKE": "1",
+    "VELO_KEEP_LASTING_PIPELINES": "1",
+    "VELO_S3_FAST_CLEAR": "1",
+    "VELO_V2_DESC_FAST": "1",
+    "VELO_V2_BIND_DEDUP": "1",
+    "VELO_V2_NARROW_RT_BARRIERS": "1",
+    "VELO_V2_ALLOC_RECYCLE": "1",
+    "VELO_JOINWAKE_5DF640": "1",
+    "VELO_MAIN_PRIO": "1",
+    "VELO_SUBRENDER_UNLOCK_WAKE": "1",
+    "VELO_BOOST_CAP": "1",
+    "VELO_PHASE_AWARE_SPIN": "1",
+    "VELO_SYSDEP_EXACT_WAKE": "1",
+    "VELO_SYSDEP_LINKED_RECHECK": "1",
+    "VELO_FIX_BOUND_SPLIT_RENDER_RES": "0",
+    "VELO_BUFFER_SEQ_ISOLATE": "1",
+    "VELO_TEXEVENTS_OURS_ASYNC": "1",
+    "VELO_MIPS_FAST_EMPTY_DRAIN": "1",
+    "VELO_DSTORAGE_FAST_EMPTY_PROBE": "1",
+    "VELO_DSTORAGE_SKIP_EMPTY_WAKE": "1",
+    "VELO_DRAW_BORROW_FED": "1",
+    "VELO_READONLY_EXTENT_CACHE": "0",
+    "VELO_DSTORAGE_LOW_IO_PRIO": "1",
+    "VELO_NATIVE_FENCE_WAIT": "0",
+    "VELO_LIGHTING_SPLIT_4WAY": "1",
+    "VELO_GUEST_LARGE_PAGES": "auto",
+    "VELO_PACKFILE_CACHE": "1",
+    "VELO_CARD_CLOCK": "0",
+    "VELO_XMEM_LAZY_COMMIT": "1",
+    "VELO_DEFERRED_DRAIN": "1",
+    "VELO_SMT_POLICY": "prio",
+    "VELO_GPU_UNTILE_SW4KB": "0",
+    "VELO_HOST_BOUNDED_REAP": "1",
+    "VELO_REGIONS_SEQLOCK": "1",
+    "VELO_WCDEMAND_FAST": "1",
+    "VELO_HOST_OFFLOCK_PREP": "0",
+    "VELO_SUBMIT_PHASE_CLOCKS": "0",
+    "VELO_RECOMP_TUPDATE_OPT": "0",
+    "VELO_TUPDATE_JOB_TRACE": "0",
+    "VELO_PSO_IDLE_HYDRATE": "1",
+    "VELO_FILL_AT_CLOSE": "0"
+  },
+  "inherit": [
+    "VELO_RT_OWN_COMPACTION",
+    "VELO_TABLE_MEMO",
+    "VELO_BUDGET_ZERO_AT_CLOSE",
+    "VELO_DEEP_BARRIERS",
+    "VELO_DISCARD_ZERO",
+    "VELO_GUEST_LARGE_PAGES",
+    "VELO_PLANE_MAIN_HEAP",
+    "VELO_W4_GUEST_READ_FAST",
+    "VELO_W4_STAGE_ELIDE",
+    "VELO_W4_PLACED_SRV_CACHE",
+    "VELO_COPY_MEMO",
+    "VELO_DESC_WAIT_ON_ADDR",
+    "VELO_SENDPREP",
+    "VELO_PACKFILE_CACHE",
+    "VELO_CARD_CLOCK",
+    "VELO_XMEM_LAZY_COMMIT",
+    "VELO_DEFERRED_DRAIN",
+    "VELO_PREWARM_TIER",
+    "VELO_KEEP_DRAWN_PIPELINES",
+    "VELO_KEEP_LASTING_PIPELINES",
+    "VELO_SHADER_DENSE_USER_DATA",
+    "VELO_SHADER_REPLACE",
+    "VELO_TEXTURE_BIAS",
+    "VELO_SHADER_TUNE_JSON",
+    "VELO_S3_FAST_CLEAR",
+    "VELO_V2_DESC_FAST",
+    "VELO_V2_BIND_DEDUP",
+    "VELO_V2_NARROW_RT_BARRIERS",
+    "VELO_V2_ALLOC_RECYCLE",
+    "VELO_JOINWAKE_5DF640",
+    "VELO_JOIN_WAKE",
+    "VELO_MAIN_PRIO",
+    "VELO_SMT_POLICY",
+    "VELO_SUBRENDER_UNLOCK_WAKE",
+    "VELO_BOOST_CAP",
+    "VELO_PHASE_AWARE_SPIN",
+    "VELO_SYSDEP_EXACT_WAKE",
+    "VELO_SYSDEP_LINKED_RECHECK",
+    "VELO_FIX_BOUND_SPLIT_RENDER_RES",
+    "VELO_BUFFER_SEQ_ISOLATE",
+    "VELO_TEXEVENTS_OURS_ASYNC",
+    "VELO_MIPS_FAST_EMPTY_DRAIN",
+    "VELO_GPU_UNTILE_SW4KB",
+    "VELO_HOST_BOUNDED_REAP",
+    "VELO_REGIONS_SEQLOCK",
+    "VELO_WCDEMAND_FAST",
+    "VELO_HOST_OFFLOCK_PREP",
+    "VELO_SUBMIT_PHASE_CLOCKS",
+    "VELO_RECOMP_TUPDATE_OPT",
+    "VELO_TUPDATE_JOB_TRACE",
+    "VELO_SLOW_SUBMIT_MS",
+    "VELO_CS_SPIN_FLOOR",
+    "VELO_SUBRENDER_WORKERS",
+    "VELO_RECORDER_WORKERS",
+    "VELO_SUBRENDER_CAP",
+    "VELO_DSTORAGE_FAST_EMPTY_PROBE",
+    "VELO_DSTORAGE_SKIP_EMPTY_WAKE",
+    "VELO_DRAW_BORROW_FED",
+    "VELO_READONLY_EXTENT_CACHE",
+    "VELO_DSTORAGE_LOW_IO_PRIO",
+    "VELO_NATIVE_FENCE_WAIT",
+    "VELO_FILL_AT_CLOSE",
+    "VELO_PSO_IDLE_HYDRATE",
+    "VELO_LIGHTING_SPLIT_4WAY",
+    "VELO_INFLATE_CACHE_MB",
+    "VELO_SHED_DXIL",
+    "VELO_TEX_UPLOAD_BOUND_MB",
+    "VELO_COPY_SLABS_MB",
+    "VELO_WC_KEEP",
+    "VELO_ASYNC_RESIDENT",
+    "VELO_RAM_TRIM",
+    "VELO_STACKS_AT_KILL",
+    "VELO_TITLE_WATCHDOG",
+    "VELO_FIXUP_MISS_REPORT",
+    "VELO_HDR_VIGNETTE",
+    "VELO_CONTROLS",
+    "VELO_OWNED",
+    "VELO_FRAME_PACING",
+    "VELO_FRAME_PACING_FPS",
+    "VELO_FRAME_CAP",
+    "VELO_CORES",
+    "VELO_MIXED_INPUT",
+    "VELO_DOF",
+    "VELO_SKIP_PIPELINES",
+    "VELO_RECOMP",
+    "VELO_TTAS_SPINFIX",
+    "VELO_HDR_SHOTS",
+    "VELO_HDR",
+    "VELO_HDR_AUTO",
+    "VELO_HDR_PAPER_WHITE",
+    "VELO_HDR_MAX_NITS",
+    "VELO_HDR_TONEMAP",
+    "VELO_MFG_UNLOCKER",
+    "VELO_MFG_UNLOCKER_DLL",
+    "VELO_FRAME_GENERATOR",
+    "VELO_FG_BACKEND",
+    "VELO_RESOLUTION",
+    "VELO_DLSS_RR_SCALE",
+    "VELO_AUDIO_LOGICAL_CAP",
+    "VELO_AUDIO_MIXER_DEMOTE",
+    "VELO_AUDIO_PACER_HIRES",
+    "VELO_AUDIO_PRIO",
+    "VELO_AUDIO_SPATIAL_PCM",
+    "VELO_AUDIO_TIMING",
+    "VELO_AUDIO_TELEMETRY",
+    "VELO_PAD_PARTIAL_TRIGGER",
+    "VELO_CACHE_DIR"
+  ],
+  "options": {
+    "frame_rate": [
+      "menu",
+      "^(menu|auto|unlimited|30|40|60|72|90|100|120|144|165|180|240|300)$"
+    ],
+    "stream_budget": [
+      "default",
+      "^(default|title|[1-9][0-9]{0,6})$"
+    ],
+    "wave_lanes": [
+      "default",
+      "^(default|32|64)$"
+    ],
+    "kbm_controls": [
+      "off",
+      "^(off|on)$"
+    ],
+    "input_mix": [
+      "off",
+      "^(on|off)$"
+    ],
+    "mixed_input": [
+      "on",
+      "^(on|off)$"
+    ],
+    "mouse_confine": [
+      "on",
+      "^(on|off)$"
+    ],
+    "updates": [
+      "off",
+      "^(auto|stable|experimental|off)$"
+    ],
+    "system_checks": [
+      "on",
+      "^(on|off)$"
+    ],
+    "fsr_fg_version": [
+      "default",
+      "^(default|3\\.1|4\\.0)$"
+    ],
+    "gpu_debug": [
+      "off",
+      "^(off|on)$"
+    ],
+    "mesh_counts": [
+      "default",
+      "^(default|exact)$"
+    ],
+    "heap_first_lane": [
+      "default",
+      "^(default|on|off)$"
+    ],
+    "audio_gain": [
+      "default",
+      "^(default|[0-4](\\.[0-9]+)?)$"
+    ],
+    "audio_reverb": [
+      "on",
+      "^(on|off)$"
+    ],
+    "byte_views": [
+      "default",
+      "^(default|off)$"
+    ],
+    "shader_replace": [
+      "auto",
+      "^(auto|on|off)$"
+    ],
+    "pipeline_wait": [
+      "full",
+      "^(full|[1-9][0-9]?)$"
+    ],
+    "cpu_cores": [
+      "fast",
+      "^(fast|free|title)$"
+    ],
+    "compile_threads": [
+      "default",
+      "^(default|low|medium|high|max|[1-9][0-9]?|1[0-9][0-9]|2[0-4][0-9]|25[0-6])$"
+    ],
+    "leave_out": [
+      "none",
+      "^(none|[0-9a-f]{16}(,[0-9a-f]{16})*)$"
+    ],
+    "fg_hudless": [
+      "auto",
+      "^(auto|off|on)$"
+    ],
+    "tiled_shadows": [
+      "default",
+      "^(default|stripped|pairs|all)$"
+    ],
+    "shadow_forms": [
+      "default",
+      "^(default|alt)$"
+    ],
+    "shader_loop_limit": [
+      "default",
+      "^(default|4096|16384|65536)$"
+    ],
+    "heap_nonuniform": [
+      "default",
+      "^(default|off|on|(default,)?[0-9a-f]{16}(,[0-9a-f]{16})*)$"
+    ],
+    "no_live_quads": [
+      "default",
+      "^(default|off|all|[0-9a-f]{16}(,[0-9a-f]{16})*)$"
+    ],
+    "intel_mesh_rest": [
+      "default",
+      "^(default|on|off|draw)$"
+    ],
+    "amd_leave_out": [
+      "default",
+      "^(default|off|on|((default|on),)?[0-9a-f]{16}(,[0-9a-f]{16})*)$"
+    ],
+    "defer_discards": [
+      "off",
+      "^(off|on)$"
+    ],
+    "pipeline_hold": [
+      "all",
+      "^(all|drawn)$"
+    ],
+    "vram_priority": [
+      "default",
+      "^(default|on|off)$"
+    ],
+    "fg_proxy": [
+      "on",
+      "^(off|on)$"
+    ],
+    "antilag2": [
+      "menu",
+      "^(menu|off|on)$"
+    ],
+    "xess_fg": [
+      "off",
+      "^(off|2|3|4)$"
+    ],
+    "resolution": [
+      "default",
+      "^(default|monitor|[1-9][0-9]{2,4}x[1-9][0-9]{2,4})$"
+    ],
+    "frame_pacing": [
+      "cap",
+      "^(smooth|static|cap)$"
+    ],
+    "pacing_fps": [
+      "auto",
+      "^(auto|[1-9][0-9]{1,2}(\\.[0-9]+)?)$"
+    ],
+    "aim_vignette": [
+      "on",
+      "^(on|off)$"
+    ],
+    "movies": [
+      "off",
+      "^(off|intro|once|all)$"
+    ],
+    "lens_flare": [
+      "on",
+      "^(on|off)$"
+    ],
+    "letterbox": [
+      "auto",
+      "^(auto|on|off)$"
+    ],
+    "vignette": [
+      "on",
+      "^(on|off)$"
+    ],
+    "screen_overlay": [
+      "on",
+      "^(on|off)$"
+    ],
+    "dark_edges": [
+      "on",
+      "^(on|off)$"
+    ],
+    "depth_of_field": [
+      "on",
+      "^(on|off)$"
+    ],
+    "decoders": [
+      "fast",
+      "^(fast|old)$"
+    ],
+    "cpu_qos": [
+      "high",
+      "^(high|system)$"
+    ],
+    "nvapi_cvv": [
+      "off",
+      "^(on|off)$"
+    ],
+    "audio_buffer": [
+      "default",
+      "^(default|40|80|120|low|medium|high)$"
+    ],
+    "rt_ultra": [
+      "off",
+      "^(off|auto|crisp|max|raw|rr)$"
+    ],
+    "rt_q3_probes": [
+      "32",
+      "^(32|16|8)$"
+    ],
+    "rt_experimental": [
+      "off",
+      "^(default|on|off)$"
+    ],
+    "rt_boot_cycle": [
+      "off",
+      "^(on|off)$"
+    ],
+    "pad_hides_cursor": [
+      "on",
+      "^(on|off)$"
+    ],
+    "ds_triggers": [
+      "auto",
+      "^(auto|off)$"
+    ],
+    "ds_haptics": [
+      "auto",
+      "^(auto|off)$"
+    ],
+    "ds_haptics_gain": [
+      "8",
+      "^(0|4|6|8|10|12|14|16|18|20|22|24)$"
+    ],
+    "ds_speaker": [
+      "on",
+      "^(on|off)$"
+    ],
+    "ds_speaker_gain": [
+      "0",
+      "^(-12|-6|-3|0|3|6)$"
+    ],
+    "ds_police_radio": [
+      "on",
+      "^(on|off)$"
+    ],
+    "ds_speed_limiter": [
+      "on",
+      "^(on|off)$"
+    ],
+    "ds_full_power": [
+      "on",
+      "^(on|off)$"
+    ],
+    "ds_trigger_rumble": [
+      "vibration",
+      "^(vibration|wall)$"
+    ],
+    "apu_workers": [
+      "off",
+      "^(on|off)$"
+    ],
+    "dsp_thread": [
+      "off",
+      "^(on|off)$"
+    ],
+    "xma_pool": [
+      "off",
+      "^(on|off)$"
+    ],
+    "mfg_unlocker": [
+      "auto",
+      "^(auto|on|off)$"
+    ],
+    "ds_trigger_strength": [
+      "strong",
+      "^(strong|medium|weak|off)$"
+    ],
+    "ds_lightbar": [
+      "game",
+      "^(game|off|red|amber|magenta|white|#?[0-9a-fA-F]{6})$"
+    ],
+    "frame_warp": [
+      "off",
+      "^(on|off)$"
+    ],
+    "reflex2": [
+      "off",
+      "^(off|native|ngx|on)$"
+    ],
+    "hdr_auto": [
+      "on",
+      "^(on|off)$"
+    ],
+    "launcher_language": [
+      "auto",
+      "^(auto|en|de|fr|es|pt-BR|it|pl|tr|ru|ja|ko|zh-CN|zh-TW)$"
+    ],
+    "nv_low_latency": [
+      "default",
+      "^(default|0|1|2)$"
+    ],
+    "nv_power": [
+      "default",
+      "^(default|0x[0-9a-f]+)$"
+    ],
+    "nv_shader_cache": [
+      "default",
+      "^(default|0x[0-9a-f]+)$"
+    ],
+    "nv_smooth_motion": [
+      "default",
+      "^(default|0|1)$"
+    ],
+    "nv_vsync": [
+      "default",
+      "^(default|0x[0-9a-f]+)$"
+    ],
+    "ds_touchpad": [
+      "auto",
+      "^(auto|on|map|split|off)$"
+    ],
+    "ds_pad": [
+      "auto",
+      "^(auto|both|off)$"
+    ],
+    "ds_ps5_drive": [
+      "on",
+      "^(on|off)$"
+    ],
+    "ds_haptics_layers": [
+      "on",
+      "^(on|off)$"
+    ],
+    "ds_haptics_band": [
+      "on",
+      "^(on|off)$"
+    ],
+    "ds_lightbar_idle": [
+      "off",
+      "^(off|blue)$"
+    ],
+    "ds_create": [
+      "console",
+      "^(console|view)$"
+    ],
+    "guards": [
+      "on",
+      "^(on|off)$"
+    ],
+    "first_draw": [
+      "off",
+      "^(on|off)$"
+    ],
+    "lumasharpen": [
+      "off",
+      "^(off|[0-2](\\.[0-9]+)?|3)$"
+    ],
+    "vibrance": [
+      "off",
+      "^(off|-?(0(\\.[0-9]+)?|1))$"
+    ],
+    "kept_auto_cap": [
+      "on",
+      "^(on|off)$"
+    ],
+    "audio_priority": [
+      "on",
+      "^(on|off)$"
+    ],
+    "plane_composite": [
+      "on",
+      "^(on|off)$"
+    ],
+    "memory_saver": [
+      "on",
+      "^(on|off)$"
+    ],
+    "rt_narrow_barriers": [
+      "on",
+      "^(on|off)$"
+    ],
+    "interp_f16_fix": [
+      "on",
+      "^(on|off)$"
+    ],
+    "dynamic_depth_bias": [
+      "on",
+      "^(on|off)$"
+    ],
+    "dlss_unlocked": [
+      "auto",
+      "^(auto|off|[A-Za-z]:\\\\.+|/.+)$"
+    ],
+    "monitor": [
+      "primary",
+      "^(primary|[1-9]|\\\\\\\\\\.\\\\display[0-9]+)$"
+    ],
+    "display_mode": [
+      "default",
+      "^(default|borderless|windowed|fullscreen)$"
+    ],
+    "borderless": [
+      "menu",
+      "^(menu|on|off|borderless|windowed)$"
+    ],
+    "vsync": [
+      "default",
+      "^(default|off|on)$"
+    ],
+    "no_tearing": [
+      "default",
+      "^(default|off|on)$"
+    ],
+    "background_fps": [
+      "default",
+      "^(default|off|0|[1-9][0-9]{0,2})$"
+    ],
+    "owned_addons": [
+      "none",
+      "^(none|([A-Za-z0-9]+(,[A-Za-z0-9]+)*)?)$"
+    ],
+    "prompts": [
+      "auto",
+      "^(auto|xbox|playstation|keys)$"
+    ],
+    "vehicle_camera": [
+      "menu",
+      "^(menu|on|auto|off)$"
+    ],
+    "frame_cap": [
+      "auto",
+      "^(auto|off|[1-9][0-9]{1,2}(\\.[0-9]+)?)$"
+    ],
+    "max_refresh": [
+      "auto",
+      "^(auto|[1-9][0-9]{1,3})$"
+    ],
+    "view_distance": [
+      "1.00",
+      "^[0-3](\\.[0-9]{1,2})?$"
+    ],
+    "fg_target": [
+      "off",
+      "^(off|auto|[1-9][0-9]{1,3})$"
+    ],
+    "fg_min_fps": [
+      "off",
+      "^(off|[2-9][0-9]|[1-4][0-9]{2})$"
+    ],
+    "precompile": [
+      "off",
+      "^(on|off)$"
+    ],
+    "streamline": [
+      "on",
+      "^(on|off)$"
+    ],
+    "rr_rt_blend": [
+      "auto",
+      "^(auto|off|0|0\\.5|0\\.75|raw|bypass)$"
+    ],
+    "stream_pool_12g": [
+      "default",
+      "^(default|auto|on|off)$"
+    ],
+    "weather_fix": [
+      "on",
+      "^(on|off)$"
+    ],
+    "hair_tile_shadows": [
+      "on",
+      "^(on|off)$"
+    ],
+    "aniso_16": [
+      "on",
+      "^(on|off)$"
+    ],
+    "compile_async": [
+      "on",
+      "^(on|off)$"
+    ],
+    "cull_first": [
+      "on",
+      "^(on|off)$"
+    ],
+    "threads_auto": [
+      "on",
+      "^(on|off)$"
+    ],
+    "opt_fast_heap_tables": [
+      "on",
+      "^(on|off)$"
+    ],
+    "opt_copy_batch": [
+      "on",
+      "^(on|off)$"
+    ],
+    "exec_batch": [
+      "on",
+      "^(on|off)$"
+    ],
+    "copy_in_place": [
+      "on",
+      "^(on|off)$"
+    ],
+    "mesh_warm": [
+      "on",
+      "^(on|off)$"
+    ],
+    "defer_lists": [
+      "on",
+      "^(on|off)$"
+    ],
+    "host_dedupe": [
+      "on",
+      "^(on|off)$"
+    ],
+    "d3d12_background": [
+      "off",
+      "^(on|off)$"
+    ],
+    "arena_keep": [
+      "on",
+      "^(on|off)$"
+    ],
+    "opt_view_mirror": [
+      "on",
+      "^(on|off)$"
+    ],
+    "opt_list_reuse": [
+      "on",
+      "^(on|off)$"
+    ],
+    "opt_release_held": [
+      "on",
+      "^(on|off)$"
+    ],
+    "opt_window_clip": [
+      "on",
+      "^(on|off)$"
+    ],
+    "kept_textures": [
+      "default",
+      "^(default|[1-9][0-9]{2,5})$"
+    ],
+    "ui_half": [
+      "default",
+      "^(default|on|off)$"
+    ],
+    "dlss_preset": [
+      "default",
+      "^(default|j|k|l|m)$"
+    ],
+    "dlss_nr": [
+      "off",
+      "^(off|on)$"
+    ],
+    "dlss_nr_build": [
+      "standard",
+      "^(standard|fp16)$"
+    ],
+    "dlss_nr_intensity": [
+      "0.09",
+      "^(0(\\.[0-9]+)?|1(\\.0+)?)$"
+    ],
+    "dlss_nr_structure": [
+      "0.26",
+      "^(0(\\.[0-9]+)?|1(\\.0+)?)$"
+    ],
+    "dlss_nr_tone": [
+      "0.16",
+      "^(0(\\.[0-9]+)?|1(\\.0+)?)$"
+    ],
+    "dlss_nr_skin": [
+      "0.18",
+      "^(0(\\.[0-9]+)?|1(\\.0+)?)$"
+    ],
+    "dlss_nr_model": [
+      "c",
+      "^(a|b|c)$"
+    ],
+    "dlss_nr_network": [
+      "b",
+      "^(a|b)$"
+    ],
+    "dlss_nr_automask": [
+      "on",
+      "^(on|off)$"
+    ],
+    "hdr": [
+      "off",
+      "^(off|on)$"
+    ],
+    "hdr_paper_white": [
+      "150",
+      "^([89][0-9]|[1-4][0-9]{2}|500)$"
+    ],
+    "hdr_tonemap": [
+      "game",
+      "^(renodrt|renodx|psychov|aces|dice|reinhard|game|off)$"
+    ],
+    "hdr_max_nits": [
+      "display",
+      "^(display|[2-9][0-9]{2}|[1-9][0-9]{3}|10000)$"
+    ],
+    "card_budget": [
+      "default",
+      "^(default|[1-9][0-9]{3,5})$"
+    ],
+    "vram_limit": [
+      "menu",
+      "^(menu|off|90|85|80|75|70|65|60|55|50)$"
+    ],
+    "low_memory": [
+      "off",
+      "^(on|off)$"
+    ]
+  },
+  "shipped": {
+    "frame_rate": "menu",
+    "resolution": "default",
+    "borderless": "menu",
+    "vsync": "default",
+    "no_tearing": "default",
+    "background_fps": "default",
+    "frame_pacing": "cap",
+    "pacing_fps": "auto",
+    "monitor": "primary",
+    "stream_budget": "default",
+    "card_budget": "default",
+    "kept_textures": "default",
+    "vram_limit": "menu",
+    "wave_lanes": "default",
+    "movies": "intro",
+    "precompile": "off",
+    "updates": "off",
+    "system_checks": "on",
+    "launcher_language": "auto",
+    "dlss_preset": "k",
+    "streamline": "on",
+    "mfg_unlocker": "auto",
+    "nvapi_cvv": "off",
+    "rt_ultra": "off",
+    "rt_experimental": "off",
+    "rt_q3_probes": "32",
+    "rr_rt_blend": "auto",
+    "stream_pool_12g": "default",
+    "weather_fix": "on",
+    "hair_tile_shadows": "on",
+    "aniso_16": "on",
+    "view_distance": "1.00",
+    "hdr": "off",
+    "hdr_auto": "on",
+    "hdr_paper_white": "150",
+    "hdr_tonemap": "renodrt",
+    "hdr_max_nits": "display",
+    "prompts": "auto",
+    "mixed_input": "on",
+    "ds_triggers": "auto",
+    "ds_haptics": "auto",
+    "ds_haptics_gain": "8",
+    "ds_lightbar": "game",
+    "ds_trigger_rumble": "vibration",
+    "ds_trigger_strength": "strong",
+    "gpu_debug": "off",
+    "pipeline_wait": "full",
+    "cpu_cores": "fast",
+    "compile_threads": "default",
+    "cull_first": "on",
+    "opt_fast_heap_tables": "on",
+    "opt_copy_batch": "on",
+    "opt_view_mirror": "on",
+    "opt_list_reuse": "on",
+    "opt_release_held": "on",
+    "heap_first_lane": "default",
+    "amd_leave_out": "default",
+    "leave_out": "none",
+    "shader_loop_limit": "default",
+    "tiled_shadows": "default",
+    "fg_hudless": "auto",
+    "xess_fg": "off",
+    "byte_views": "default",
+    "vram_priority": "default",
+    "owned_addons": "none"
+  },
+  "mapping": [
+    {
+      "key": "aniso_16",
+      "env": "VELO_ANISO_16",
+      "skip": "",
+      "values": {
+        "on": "1",
+        "off": "0"
+      }
+    },
+    {
+      "key": "weather_fix",
+      "env": "VELO_WEATHER_FIX",
+      "skip": "",
+      "values": {
+        "on": "1",
+        "off": "0"
+      }
+    },
+    {
+      "key": "hair_tile_shadows",
+      "env": "VELO_HAIR_TILE_SHADOWS",
+      "skip": "",
+      "values": {
+        "on": "1",
+        "off": "0"
+      }
+    },
+    {
+      "key": "vsync",
+      "env": "VELO_VSYNC",
+      "skip": "",
+      "values": {
+        "on": "1",
+        "off": "0"
+      }
+    },
+    {
+      "key": "no_tearing",
+      "env": "VELO_NO_TEARING",
+      "skip": "",
+      "values": {
+        "on": "1",
+        "off": "0"
+      }
+    },
+    {
+      "key": "fg_hudless",
+      "env": "VELO_FG_HUDLESS",
+      "skip": "",
+      "values": {
+        "on": "1",
+        "off": "0"
+      }
+    },
+    {
+      "key": "heap_first_lane",
+      "env": "VELO_HEAP_FIRST_LANE",
+      "skip": "",
+      "values": {
+        "on": "1",
+        "off": "0"
+      }
+    },
+    {
+      "key": "ui_half",
+      "env": "VELO_UI_HALF",
+      "skip": "",
+      "values": {
+        "on": "1",
+        "off": "0"
+      }
+    },
+    {
+      "key": "vram_priority",
+      "env": "VELO_RESIDENCY_PRIORITY",
+      "skip": "",
+      "values": {
+        "on": "1",
+        "off": "0"
+      }
+    },
+    {
+      "key": "byte_views",
+      "env": "VELO_BYTE_VIEWS",
+      "skip": "",
+      "values": {
+        "off": "0"
+      }
+    },
+    {
+      "key": "cull_first",
+      "env": "VELO_CULL_FIRST",
+      "skip": "",
+      "values": {
+        "off": "0"
+      }
+    },
+    {
+      "key": "ds_triggers",
+      "env": "VELO_DS_TRIGGERS",
+      "skip": "",
+      "values": {
+        "off": "0"
+      }
+    },
+    {
+      "key": "ds_haptics",
+      "env": "VELO_DS_HAPTICS",
+      "skip": "",
+      "values": {
+        "off": "0"
+      }
+    },
+    {
+      "key": "opt_copy_batch",
+      "env": "VELO_OPT_COPY_BATCH",
+      "skip": "",
+      "values": {
+        "off": "0"
+      }
+    },
+    {
+      "key": "opt_view_mirror",
+      "env": "VELO_OPT_VIEW_MIRROR",
+      "skip": "",
+      "values": {
+        "off": "0"
+      }
+    },
+    {
+      "key": "opt_list_reuse",
+      "env": "VELO_OPT_LIST_REUSE",
+      "skip": "",
+      "values": {
+        "off": "0"
+      }
+    },
+    {
+      "key": "opt_release_held",
+      "env": "VELO_OPT_RELEASE_HELD",
+      "skip": "",
+      "values": {
+        "off": "0"
+      }
+    },
+    {
+      "key": "fg_target",
+      "env": "VELO_FG_TARGET",
+      "skip": "",
+      "values": {}
+    },
+    {
+      "key": "fg_min_fps",
+      "env": "VELO_FG_MIN_FPS",
+      "skip": "",
+      "values": {}
+    },
+    {
+      "key": "rt_ultra",
+      "env": "VELO_RT_ULTRA",
+      "skip": "",
+      "values": {}
+    },
+    {
+      "key": "rt_q3_probes",
+      "env": "VELO_RT_Q3_PROBES",
+      "skip": "",
+      "values": {}
+    },
+    {
+      "key": "rt_experimental",
+      "env": "VELO_RT_EXPERIMENTAL",
+      "skip": "",
+      "values": {}
+    },
+    {
+      "key": "ds_trigger_strength",
+      "env": "VELO_DS_TRIGGER_STRENGTH",
+      "skip": "",
+      "values": {}
+    },
+    {
+      "key": "ds_haptics_gain",
+      "env": "VELO_HAPTICS_GAIN_DB",
+      "skip": "",
+      "values": {}
+    },
+    {
+      "key": "view_distance",
+      "env": "VELO_LOD_SCALE_DEFAULT",
+      "skip": "",
+      "values": {}
+    },
+    {
+      "key": "shader_loop_limit",
+      "env": "VELO_SHADER_LOOP_LIMIT",
+      "skip": "default",
+      "values": {}
+    },
+    {
+      "key": "tiled_shadows",
+      "env": "VELO_TILED_SHADOWS",
+      "skip": "default",
+      "values": {}
+    },
+    {
+      "key": "amd_leave_out",
+      "env": "VELO_AMD_LEAVE_OUT",
+      "skip": "default",
+      "values": {}
+    },
+    {
+      "key": "no_live_quads",
+      "env": "VELO_NO_LIVE_QUADS",
+      "skip": "default",
+      "values": {}
+    },
+    {
+      "key": "dlss_preset",
+      "env": "VELO_DLSS_PRESET",
+      "skip": "default",
+      "values": {}
+    },
+    {
+      "key": "wave_lanes",
+      "env": "VELO_HOST_MAX_WAVE",
+      "skip": "default",
+      "values": {}
+    },
+    {
+      "key": "compile_threads",
+      "env": "VELO_PRELOAD_THREADS",
+      "skip": "default",
+      "values": {}
+    },
+    {
+      "key": "kept_textures",
+      "env": "VELO_KEPT_MIPS_MB",
+      "skip": "default",
+      "values": {}
+    },
+    {
+      "key": "cpu_cores",
+      "env": "VELO_CORES",
+      "skip": "fast",
+      "values": {}
+    },
+    {
+      "key": "pipeline_wait",
+      "env": "VELO_PIPELINE_WAIT_MS",
+      "skip": "full",
+      "values": {}
+    },
+    {
+      "key": "leave_out",
+      "env": "VELO_LEAVE_OUT",
+      "skip": "none",
+      "values": {}
+    },
+    {
+      "key": "prompts",
+      "env": "VELO_PROMPTS",
+      "skip": "auto",
+      "values": {}
+    },
+    {
+      "key": "ds_lightbar",
+      "env": "VELO_DS_LIGHTBAR",
+      "skip": "game",
+      "values": {}
+    },
+    {
+      "key": "audio_priority",
+      "env": "VELO_AUDIO_PRIORITY",
+      "skip": "",
+      "values": {
+        "off": "0"
+      }
+    },
+    {
+      "key": "kbm_controls",
+      "env": "VELO_CONTROLS",
+      "skip": "",
+      "values": {
+        "on": "mnk"
+      }
+    },
+    {
+      "key": "vignette",
+      "env": "VELO_VIGNETTE",
+      "skip": "",
+      "values": {
+        "off": "0"
+      }
+    },
+    {
+      "key": "vignette",
+      "env": "VELO_HDR_VIGNETTE",
+      "skip": "",
+      "values": {
+        "off": "0"
+      }
+    },
+    {
+      "key": "gpu_debug",
+      "env": "VELO_D3D12_DRED",
+      "skip": "",
+      "values": {
+        "on": "1"
+      }
+    },
+    {
+      "key": "movies",
+      "env": "VELO_SKIP_INTRO",
+      "skip": "",
+      "values": {
+        "intro": "1"
+      }
+    },
+    {
+      "key": "decoders",
+      "env": "VELO_INFLATE",
+      "skip": "",
+      "values": {
+        "old": "zlib"
+      }
+    },
+    {
+      "key": "nvapi_cvv",
+      "env": "VELO_CVV",
+      "skip": "",
+      "values": {
+        "on": "1"
+      }
+    },
+    {
+      "key": "ds_trigger_rumble",
+      "env": "VELO_DS_TRIGGER_RUMBLE",
+      "skip": "",
+      "values": {
+        "wall": "wall"
+      }
+    },
+    {
+      "key": "opt_fast_heap_tables",
+      "env": "VELO_FAST_HEAP_TABLES",
+      "skip": "",
+      "values": {
+        "off": "0"
+      }
+    },
+    {
+      "key": "movies",
+      "env": "VELO_SKIP_BINK",
+      "skip": "",
+      "values": {
+        "once": "1",
+        "all": "all"
+      }
+    },
+    {
+      "key": "mixed_input",
+      "env": "VELO_MIXED_INPUT",
+      "skip": "",
+      "values": {
+        "off": "0"
+      }
+    },
+    {
+      "key": "depth_of_field",
+      "env": "VELO_DOF",
+      "skip": "",
+      "values": {
+        "off": "0"
+      }
+    },
+    {
+      "key": "frame_pacing",
+      "env": "VELO_FRAME_PACING",
+      "skip": "",
+      "values": {
+        "static": "static",
+        "smooth": "smooth"
+      }
+    }
+  ],
+  "computed": {
+    "hdr": "HDR HDR_AUTO HDR_PAPER_WHITE HDR_TONEMAP HDR_MAX_NITS HDR_SHOTS",
+    "display_mode": "DISPLAY_MODE",
+    "resolution": "RESOLUTION",
+    "audio_buffer": "AUDIO_DEVICE_MS",
+    "streamline": "FG_BACKEND",
+    "xess_fg": "XESS_FG XESS_PATH",
+    "threads_auto": "SUBRENDER_WORKERS",
+    "frame_warp": "FRAME_WARP FRAME_WARP_BACKEND FRAME_GENERATOR",
+    "owned_addons": "OWNED",
+    "stream_pool_12g": "STREAM_POOL_12G",
+    "rr_rt_blend": "RR_RT_BLEND RR_HIT_DISTANCE",
+    "mfg_unlocker": "MFG_UNLOCKER",
+    "background_fps": "UNFOCUSED_FPS",
+    "shader_replace": "SHADER_REPLACE",
+    "resources": "DSTORAGE_CACHE_GB MIMALLOC_PURGE_DELAY",
+    "pacing_fps": "FRAME_PACING_FPS",
+    "pipeline_hold": "KEEP_LASTING_PIPELINES",
+    "low_memory": "PREWARM_TIER KEEP_DRAWN_PIPELINES KEEP_LASTING_PIPELINES SHED_DXIL INFLATE_CACHE_MB TEX_UPLOAD_BOUND_MB COPY_SLABS_MB WC_KEEP MIMALLOC_PURGE_DELAY",
+    "rr_mode": "DLSS_RR_SCALE"
+  }
+}

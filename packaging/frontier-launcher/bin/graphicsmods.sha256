@@ -1,0 +1,12 @@
+# Optional graphics runtime binaries accepted by the launcher from a user-supplied local pack, by SHA-256.
+# The files themselves are never shipped; only these checksums are.
+2bc19bc09a7b89dd44f73e2ac0108fcc586e2154bdd0830f242f4f040e28789f  dlss-nr/nvngx_dlssnr_2026_10_16/nvngx_dlssnr.dll
+cdfa6c1ec784867182164c7836f324f087b5c9f374d0c9fe46f54999feabf3ed  dlss-nr/nvngx_dlssnr_compat-fp16-310_9_16-cuda13_4_3/nvngx_dlssnr.dll
+4cd075c1602458f731480db39c8c84965fb15c36e77c5ecc3304a6c199a893d2  reflex2-latewarp/nvngx_latewarp.dll
+21f2a6f702181d165a296a9865e3e60d01a9f3ea1bc49bf3744e6dd785934ce1  reflex2-latewarp/sl.latewarp.dll
+135eaf0733c1e37381a8c28abcf7a862404a54132b81787c04e35d09efc5e36f  reflex2-latewarp/streamline-2.12-from-the-finals/nvngx_dlssg.dll
+c57930ef5a8a3fe9be85efdf71a61d8107c1148e8a6aed456464547128f7f4ae  reflex2-latewarp/streamline-2.12-from-the-finals/sl.common.dll
+1fec3f8fdfc59d78c4445c276c1a0fb798bf251985f348597dc2b44d0c995e52  reflex2-latewarp/streamline-2.12-from-the-finals/sl.dlss_g.dll
+2a79db6857ae8c75bbd871a9489c48bc6a39f7fcc88b9b02afd53d0376cbec66  reflex2-latewarp/streamline-2.12-from-the-finals/sl.interposer.dll
+699ab461e64e95189a7fe6a21c79ad237cf56b60ea748cb6c840cd5431ba91d1  reflex2-latewarp/streamline-2.12-from-the-finals/sl.pcl.dll
+7e6e4ccc4b561bd449fb0da90709d9b96b08c3f6f4697362caaa359e72a58a67  reflex2-latewarp/streamline-2.12-from-the-finals/sl.reflex.dll

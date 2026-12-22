@@ -1,0 +1,371 @@
+{
+  "schema": "velo.shader_tune_table.v1",
+  "version": 1,
+  "cache_discipline": "PARTIAL",
+  "shaders": {
+    "5e197ce95da2d6ad": {
+      "licm_mode": "Off",
+      "d2_deschoist": "Off",
+      "sink_lca": "Off",
+      "f16_narrow": "ShortExact",
+      "load_vec_span": 0
+    },
+    "6697dff15287e544": {
+      "licm_mode": "Off",
+      "d2_deschoist": "Off",
+      "sink_lca": "Off",
+      "f16_narrow": "ShortExact",
+      "load_vec_span": 0
+    },
+    "9938c251a313fe28": {
+      "licm_mode": "GuaranteedReads",
+      "demand_sink": "ExitLoadsOnly",
+      "load_vec_span": 192
+    },
+    "8bbcbda6008eaa37": {
+      "pressure_hoist": false
+    },
+    "b37565055f2f7d3b": {
+      "pressure_hoist": false
+    },
+    "4cde906781d9b043": {
+      "pressure_hoist": false
+    },
+    "c5d4ff74b695d1f2": {
+      "pressure_hoist": false
+    },
+    "5277115a95efdb8d": {
+      "pressure_hoist": false
+    },
+    "5392b01466c6d1cf": {
+      "pressure_hoist": false
+    },
+    "11bf217ad13edd7c": {
+      "pressure_hoist": false
+    },
+    "cc6def9058a4bc0a": {
+      "pressure_hoist": false
+    },
+    "5630e9f88a7bf24d": {
+      "pressure_hoist": false
+    },
+    "a29ef015ff98409c": {
+      "pressure_hoist": false
+    },
+    "922e1d0ee1e19a85": {
+      "wave_mode": "Default"
+    },
+    "090efc0cef5eb988": {
+      "byte_loop": true,
+      "early_counts": true
+    },
+    "0b15057954f1321e": {
+      "byte_loop": true,
+      "early_counts": true
+    },
+    "0f50af1be3633c5d": {
+      "byte_loop": true,
+      "early_counts": true
+    },
+    "14c00e888b4df658": {
+      "byte_loop": true,
+      "early_counts": true
+    },
+    "16451b587a429a6b": {
+      "byte_loop": true,
+      "early_counts": true
+    },
+    "1c0f661c9c0eea75": {
+      "byte_loop": true,
+      "early_counts": true
+    },
+    "1da5c48360826443": {
+      "byte_loop": true,
+      "early_counts": true
+    },
+    "1fa93fcea4869fa8": {
+      "byte_loop": true,
+      "early_counts": true
+    },
+    "21bd00836e1dfae5": {
+      "byte_loop": true,
+      "early_counts": true
+    },
+    "26d1667415d4754b": {
+      "byte_loop": true,
+      "early_counts": true
+    },
+    "2acecda8040b3e85": {
+      "byte_loop": true,
+      "early_counts": true
+    },
+    "2ee026ab4e20bbd5": {
+      "byte_loop": true,
+      "early_counts": true
+    },
+    "2f1e044d7a49d13f": {
+      "byte_loop": true,
+      "early_counts": true
+    },
+    "38d7a05a71b688dd": {
+      "byte_loop": true,
+      "early_counts": true
+    },
+    "3a087a87f2a2ad3c": {
+      "byte_loop": true,
+      "early_counts": true
+    },
+    "3ce15f2bd17b699c": {
+      "byte_loop": true,
+      "early_counts": true
+    },
+    "41746154e1045330": {
+      "byte_loop": true,
+      "early_counts": true
+    },
+    "45f081396c2c59ba": {
+      "byte_loop": true,
+      "early_counts": true
+    },
+    "55157e536826fe12": {
+      "byte_loop": true,
+      "early_counts": true
+    },
+    "5611868d96681884": {
+      "byte_loop": true,
+      "early_counts": true
+    },
+    "5f768f033823d36b": {
+      "byte_loop": true,
+      "early_counts": true
+    },
+    "656fdcac1e85f2ea": {
+      "byte_loop": true,
+      "early_counts": true
+    },
+    "66516eaaae261850": {
+      "byte_loop": true,
+      "early_counts": true
+    },
+    "684173d6c107fe4f": {
+      "byte_loop": true,
+      "early_counts": true
+    },
+    "69f80c990358862a": {
+      "byte_loop": true,
+      "early_counts": true
+    },
+    "6b21ace6e559fae0": {
+      "byte_loop": true,
+      "early_counts": true
+    },
+    "719b0891b4123ed6": {
+      "byte_loop": true,
+      "early_counts": true
+    },
+    "736b337d48bc0c57": {
+      "byte_loop": true,
+      "early_counts": true
+    },
+    "7df93cf73545c643": {
+      "byte_loop": true,
+      "early_counts": true
+    },
+    "7f7b42a21c8e68e3": {
+      "byte_loop": true,
+      "early_counts": true
+    },
+    "8228bad3c320157c": {
+      "byte_loop": true,
+      "early_counts": true
+    },
+    "82585ef9bcdc4f9f": {
+      "byte_loop": true,
+      "early_counts": true
+    },
+    "8973627490ffe1a2": {
+      "byte_loop": true,
+      "early_counts": true
+    },
+    "89771a8c9b01b095": {
+      "byte_loop": true,
+      "early_counts": true
+    },
+    "899bc578934bc5be": {
+      "byte_loop": true,
+      "early_counts": true
+    },
+    "89a622617919c92a": {
+      "byte_loop": true,
+      "early_counts": true
+    },
+    "8c0c0024c3c557dc": {
+      "byte_loop": true,
+      "early_counts": true
+    },
+    "8ded0d53f8c51e1f": {
+      "byte_loop": true,
+      "early_counts": true
+    },
+    "8f690b0f5dbbce02": {
+      "byte_loop": true,
+      "early_counts": true
+    },
+    "903776ba469c8bac": {
+      "byte_loop": true,
+      "early_counts": true
+    },
+    "9214ed391b7f8483": {
+      "byte_loop": true,
+      "early_counts": true
+    },
+    "93b71ecaee341239": {
+      "byte_loop": true,
+      "early_counts": true
+    },
+    "98f80c44e029ee25": {
+      "byte_loop": true,
+      "early_counts": true
+    },
+    "9aff566ca0fa7c98": {
+      "byte_loop": true,
+      "early_counts": true
+    },
+    "9b330a4c15bc3e97": {
+      "byte_loop": true,
+      "early_counts": true
+    },
+    "9bfc2a16c35cb95b": {
+      "byte_loop": true,
+      "early_counts": true
+    },
+    "9dba67126e051d99": {
+      "byte_loop": true,
+      "early_counts": true
+    },
+    "9e3584abcc819e6c": {
+      "byte_loop": true,
+      "early_counts": true
+    },
+    "9face3284b0813a6": {
+      "byte_loop": true,
+      "early_counts": true
+    },
+    "a6a6702e5c2a8ba9": {
+      "byte_loop": true,
+      "early_counts": true
+    },
+    "a8e5e4f020801f78": {
+      "byte_loop": true,
+      "early_counts": true
+    },
+    "aa017fca6b1feb21": {
+      "byte_loop": true,
+      "early_counts": true
+    },
+    "ab56a3caa428829c": {
+      "byte_loop": true,
+      "early_counts": true
+    },
+    "ab86c58dfc0172fa": {
+      "byte_loop": true,
+      "early_counts": true
+    },
+    "adc5c689b0552cc2": {
+      "byte_loop": true,
+      "early_counts": true
+    },
+    "bad29c92addfa881": {
+      "byte_loop": true,
+      "early_counts": true
+    },
+    "c0f0db84d228f441": {
+      "byte_loop": true,
+      "early_counts": true
+    },
+    "c18cd31064bf3032": {
+      "byte_loop": true,
+      "early_counts": true
+    },
+    "c5ffa556ab926155": {
+      "byte_loop": true,
+      "early_counts": true
+    },
+    "c82b7a0b51f8f8a9": {
+      "byte_loop": true,
+      "early_counts": true
+    },
+    "c881e543ae1cb529": {
+      "byte_loop": true,
+      "early_counts": true
+    },
+    "c89489afd89ee7f0": {
+      "byte_loop": true,
+      "early_counts": true
+    },
+    "cbb0b60fb1cb40a9": {
+      "byte_loop": true,
+      "early_counts": true
+    },
+    "d62bc405f614313a": {
+      "byte_loop": true,
+      "early_counts": true
+    },
+    "d70d71e101ff8672": {
+      "byte_loop": true,
+      "early_counts": true
+    },
+    "d9b6b0349db3f236": {
+      "byte_loop": true,
+      "early_counts": true
+    },
+    "db4835a364449a45": {
+      "byte_loop": true,
+      "early_counts": true
+    },
+    "df4b2c7798c14c90": {
+      "byte_loop": true,
+      "early_counts": true
+    },
+    "e8acddeb40f14cdf": {
+      "byte_loop": true,
+      "early_counts": true
+    },
+    "eea21ef295437d8e": {
+      "byte_loop": true,
+      "early_counts": true
+    },
+    "f2d1a68dd8578797": {
+      "byte_loop": true,
+      "early_counts": true
+    },
+    "f34f65673310ac88": {
+      "byte_loop": true,
+      "early_counts": true
+    },
+    "f5804c93b00ea73e": {
+      "byte_loop": true,
+      "early_counts": true
+    },
+    "f607be37ee4fba77": {
+      "byte_loop": true,
+      "early_counts": true
+    },
+    "f9c79a2d484bd75a": {
+      "byte_loop": true,
+      "early_counts": true
+    },
+    "f9fd1dbc92f328cf": {
+      "byte_loop": true,
+      "early_counts": true
+    },
+    "fe660f2d6d57de76": {
+      "byte_loop": true,
+      "early_counts": true
+    },
+    "ff2afa5e9a460ff0": {
+      "byte_loop": true,
+      "early_counts": true
+    }
+  }
+}

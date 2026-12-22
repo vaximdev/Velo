@@ -1,0 +1,172 @@
+{
+  "frame_rate": {
+    "codec": "literal",
+    "ini": {
+      "file": "game_settings",
+      "section": "picture",
+      "key": "frame_rate"
+    },
+    "env": "VELO_FRAME_RATE",
+    "owner": "game"
+  },
+  "frame_generator": {
+    "codec": "literal",
+    "ini": {
+      "file": "game_settings",
+      "section": "picture",
+      "key": "frame_generator"
+    },
+    "env": "VELO_FRAME_GENERATOR",
+    "owner": "game"
+  },
+  "frame_generation": {
+    "codec": "literal",
+    "ini": {
+      "file": "game_settings",
+      "section": "picture",
+      "key": "frame_generation"
+    },
+    "env": "VELO_FRAME_GENERATION",
+    "owner": "game"
+  },
+  "reflex": {
+    "codec": "literal",
+    "ini": {
+      "file": "game_settings",
+      "section": "picture",
+      "key": "reflex"
+    },
+    "env": "VELO_REFLEX",
+    "owner": "game"
+  },
+  "upscaler": {
+    "codec": "literal",
+    "ini": {
+      "file": "game_settings",
+      "section": "picture",
+      "key": "upscaler"
+    },
+    "env": "VELO_UPSCALER",
+    "owner": "game"
+  },
+  "upscaler_mode": {
+    "codec": "literal",
+    "ini": {
+      "file": "game_settings",
+      "section": "picture",
+      "key": "upscaler_mode"
+    },
+    "env": "VELO_UPSCALER_SCALE",
+    "owner": "game"
+  },
+  "sync_interval": {
+    "codec": "literal",
+    "ini": {
+      "file": "game_settings",
+      "section": "picture",
+      "key": "sync_interval"
+    },
+    "env": "VELO_SYNC_INTERVAL",
+    "owner": "game"
+  },
+  "frame_warp": {
+    "codec": "literal",
+    "ini": {
+      "file": "options",
+      "section": "",
+      "key": "frame_warp"
+    },
+    "env": "VELO_FRAME_WARP",
+    "owner": "options"
+  },
+  "streamline": {
+    "codec": "literal",
+    "ini": {
+      "file": "options",
+      "section": "",
+      "key": "streamline"
+    },
+    "env": "VELO_FG_BACKEND",
+    "owner": "options"
+  },
+  "mfg_unlocker": {
+    "codec": "one_zero",
+    "ini": {
+      "file": "options",
+      "section": "",
+      "key": "mfg_unlocker"
+    },
+    "env": "VELO_MFG_UNLOCKER",
+    "owner": "options"
+  },
+  "vsync": {
+    "codec": "one_zero",
+    "ini": {
+      "file": "options",
+      "section": "",
+      "key": "vsync"
+    },
+    "env": "VELO_VSYNC",
+    "owner": "options"
+  },
+  "no_tearing": {
+    "codec": "one_zero",
+    "ini": {
+      "file": "options",
+      "section": "",
+      "key": "no_tearing"
+    },
+    "env": "VELO_NO_TEARING",
+    "owner": "options"
+  },
+  "fg_target": {
+    "codec": "literal",
+    "ini": {
+      "file": "options",
+      "section": "",
+      "key": "fg_target"
+    },
+    "env": "VELO_FG_TARGET",
+    "owner": "options"
+  },
+  "rr_mode": {
+    "codec": "literal",
+    "ini": {
+      "file": "game_settings",
+      "key": "rr_mode",
+      "section": "picture"
+    },
+    "env": "VELO_DLSS_RR_SCALE",
+    "owner": "game"
+  },
+  "frame_cap": {
+    "codec": "shown_fps",
+    "ini": {
+      "file": "options",
+      "key": "frame_cap",
+      "section": ""
+    },
+    "env": "VELO_FRAME_CAP",
+    "owner": "options"
+  },
+  "overlay_style": {
+    "codec": "literal",
+    "ini": {
+      "file": "game_settings",
+      "key": "overlay_style",
+      "section": "picture"
+    },
+    "env": null,
+    "owner": "game"
+  },
+  "resolution": {
+    "codec": "literal",
+    "ini": {
+      "file": "game_settings",
+      "key": "resolution",
+      "section": "picture"
+    },
+    "env": "VELO_RESOLUTION",
+    "owner": "game"
+  }
+}

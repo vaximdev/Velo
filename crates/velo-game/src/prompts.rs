@@ -1,0 +1,1490 @@
+//! Keyboard key caps or PlayStation symbols in place of the title's Xbox
+//! button pictures.
+//!
+//! The title draws a control's prompt as an icon of one UI movie, picked by
+//! an icon number, and has icons for gamepad controls only. [`key_caps`]
+//! redraws that movie: each icon becomes the key that the keyboard's stand-in
+//! gamepad binds to the icon's control. [`playstation`] redraws the letters
+//! of the buttons as a PlayStation pad's symbols. [`hook`] hands the redrawn
+//! movie to the title. The movie is recognised by its structure, and nothing
+//! of it is kept here.
+
+use std::array;
+use std::collections::{HashMap, HashSet};
+use std::sync::OnceLock;
+
+use velo_core::pad::{
+    PadControl, VK_BACK, VK_DOWN, VK_ESCAPE, VK_LEFT, VK_RETURN, VK_RIGHT, VK_TAB, VK_UP,
+    fallback_key,
+};
+use velo_formats::abc::{Abc, Body, Code, SPRITE_ASSET_ANCESTRY};
+use velo_formats::gfx::{
+    self, Change, Contour, Depth, Edge, Movie, Placement, Point, ShapeBody, Sprite,
+};
+
+#[cfg(windows)]
+mod font;
+#[cfg(windows)]
+pub mod hook;
+mod playstation;
+mod steam;
+
+/// What the icon movie's button pictures become.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Style {
+    /// Key caps of the keys the keyboard's stand-in gamepad binds.
+    KeyCaps,
+    /// A PlayStation pad's symbols, in the title's own button frames.
+    PlayStation,
+    /// Steam Controller and Deck button glyphs in the title icon movie.
+    Steam,
+}
+
+impl Style {
+    /// `movie` redrawn in this style, its lettering from `glyph`.
+    #[cfg_attr(
+        not(any(windows, test)),
+        expect(dead_code, reason = "only the Windows hook redraws the movie")
+    )]
+    pub(crate) fn redraw(
+        self,
+        movie: &[u8],
+        glyph: &dyn Fn(char) -> Option<Glyph>,
+    ) -> Result<Vec<u8>, Refusal> {
+        match self {
+            Self::KeyCaps => key_caps(movie, glyph),
+            Self::PlayStation => playstation::playstation(movie, glyph),
+            Self::Steam => steam::steam(movie, glyph),
+        }
+    }
+}
+
+/// An offset from an image's base to an 8-byte pointer.
+#[derive(Debug, Clone, Copy)]
+pub struct PointerOffset(pub u32);
+
+/// An offset from an image's base to a function's first instruction.
+#[derive(Debug, Clone, Copy)]
+pub struct CodeOffset(pub u32);
+
+/// Where a build keeps what the hook needs.
+#[derive(Debug, Clone, Copy)]
+pub struct HookOffsets {
+    /// The pointer through which the UI runtime calls the function that
+    /// builds a movie's address from a request.
+    pub movie_address_builder: PointerOffset,
+    /// The function that assigns C text to a UI runtime string.
+    pub string_assign: CodeOffset,
+    /// The UI runtime's lookup of a class by name in an application domain.
+    pub class_lookup: CodeOffset,
+    /// The first instructions of [`Self::class_lookup`], moved aside by the
+    /// detour.
+    pub class_lookup_entry: &'static [u8],
+}
+
+/// The icon numbers and the gamepad controls each one pictures: the
+/// numbers in the class names of the icon movie's sprites (Series 1.0.2.1),
+/// matched to the pictures the title's own icons show.
+const ICONS: &[(u32, &[PadControl])] = {
+    use PadControl as C;
+    const LEFT: &[PadControl] = &[
+        C::LeftStickUp,
+        C::LeftStickLeft,
+        C::LeftStickDown,
+        C::LeftStickRight,
+    ];
+    const RIGHT: &[PadControl] = &[
+        C::RightStickUp,
+        C::RightStickLeft,
+        C::RightStickDown,
+        C::RightStickRight,
+    ];
+    const PAD: &[PadControl] = &[C::Up, C::Down, C::Left, C::Right];
+    &[
+        (4, &[C::Up]),
+        (5, &[C::Down]),
+        (6, &[C::Left]),
+        (7, &[C::Right]),
+        (8, PAD),
+        (9, PAD),
+        (10, &[C::Up, C::Down]),
+        (11, &[C::Left, C::Right]),
+        (12, &[C::LeftStickUp]),
+        (13, &[C::LeftStickDown]),
+        (14, &[C::LeftStickLeft]),
+        (15, &[C::LeftStickRight]),
+        (16, &[C::LeftStick]),
+        (17, LEFT),
+        (18, &[C::LeftStickUp, C::LeftStickDown]),
+        (19, &[C::LeftStickLeft, C::LeftStickRight]),
+        (20, LEFT),
+        (21, &[C::RightStickUp]),
+        (22, &[C::RightStickDown]),
+        (23, &[C::RightStickLeft]),
+        (24, &[C::RightStickRight]),
+        (25, &[C::RightStick]),
+        (26, RIGHT),
+        (27, &[C::RightStickUp, C::RightStickDown]),
+        (28, &[C::RightStickLeft, C::RightStickRight]),
+        (29, RIGHT),
+        (30, &[C::A]),
+        (31, &[C::B]),
+        (32, &[C::X]),
+        (33, &[C::Y]),
+        (34, &[C::LeftShoulder]),
+        (35, &[C::LeftTrigger]),
+        (36, &[C::RightShoulder]),
+        (37, &[C::RightTrigger]),
+        (38, &[C::Menu]),
+        (39, &[C::View]),
+        (58, LEFT),
+        (59, RIGHT),
+    ]
+};
+
+/// A movie with fewer icons than this is not the icon movie.
+const FEWEST_ICONS: usize = 20;
+/// Controls whose icons the icon movie has besides.
+const FACE_BUTTONS: [PadControl; 4] = [PadControl::A, PadControl::B, PadControl::X, PadControl::Y];
+
+/// One icon cell: 64 pixels of 20 twips, the size of the title's own icon
+/// pictures (Series 1.0.2.1).
+const CELL_TWIPS: i32 = 1280;
+/// The cap's distance from the cell's edge and its corner radius.
+const CAP_MARGIN_TWIPS: i32 = 50;
+const CAP_RADIUS_TWIPS: i32 = 220;
+/// The label's distance from the cell's edge.
+const LABEL_MARGIN_TWIPS: i32 = 250;
+/// The tallest a row of a label is drawn: half the cell, so that a letter
+/// and a sign of one key are drawn the same height.
+const TALLEST_ROW_TWIPS: f64 = 640.0;
+/// The distance between a label's two rows, in ems.
+const ROW_EMS: f64 = 1.05;
+
+const WHITE: [u8; 4] = [0xFF; 4];
+const BLACK: [u8; 4] = [0, 0, 0, 0xFF];
+
+/// A position in ems, x right; y up from the baseline in a glyph, down from
+/// the first row's baseline once placed in a label.
+pub(crate) type EmPoint = [f64; 2];
+
+/// A character's outline, outer contours clockwise, and how far the pen
+/// moves after it.
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) struct Glyph {
+    pub(crate) contours: Vec<Contour<EmPoint>>,
+    pub(crate) advance_ems: f64,
+}
+
+/// What a key cap shows for a virtual key; `None` for a key without one.
+/// Mouse buttons (virtual keys 1, 2, 4, 5 and 6) and the modifiers are there
+/// for the mouse and keyboard bindings ([`use_bound_keys`]); the stand-in
+/// pad binds none of them.
+fn key_label(virtual_key: u8) -> Option<&'static str> {
+    const LETTERS: &str = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    const DIGITS: &str = "0123456789";
+    Some(match virtual_key {
+        0x01 => "LMB",
+        0x02 => "RMB",
+        0x04 => "MMB",
+        0x05 => "M4",
+        0x06 => "M5",
+        VK_BACK => "\u{232B}",
+        VK_TAB => "Tab",
+        VK_RETURN => "\u{21B5}",
+        0x10 | 0xA0 | 0xA1 => "Shift",
+        0x11 | 0xA2 | 0xA3 => "Ctrl",
+        0x12 | 0xA4 | 0xA5 => "Alt",
+        0x14 => "Caps",
+        VK_ESCAPE => "Esc",
+        0x20 => "Space",
+        0x21 => "PgUp",
+        0x22 => "PgDn",
+        0x23 => "End",
+        0x24 => "Home",
+        VK_LEFT => "\u{2190}",
+        VK_UP => "\u{2191}",
+        VK_RIGHT => "\u{2192}",
+        VK_DOWN => "\u{2193}",
+        0x2D => "Ins",
+        0x2E => "Del",
+        0x70 => "F1",
+        0x71 => "F2",
+        0x72 => "F3",
+        0x73 => "F4",
+        0x74 => "F5",
+        0x75 => "F6",
+        0x76 => "F7",
+        0x77 => "F8",
+        0x78 => "F9",
+        0x79 => "F10",
+        0x7A => "F11",
+        0x7B => "F12",
+        b'0'..=b'9' => {
+            let location = usize::from(virtual_key - b'0');
+            DIGITS.get(location..=location)?
+        }
+        b'A'..=b'Z' => {
+            // As the player's keyboard prints it ([`use_printed_letters`]).
+            let letter = PRINTED
+                .get()
+                .map_or(virtual_key, |value| value[usize::from(virtual_key - b'A')]);
+            let location = usize::from(letter.wrapping_sub(b'A'));
+            LETTERS.get(location..=location)?
+        }
+        _ => return None,
+    })
+}
+
+/// The letter the player's keyboard prints where the US layout has each of A to Z, for
+/// the letters read by their place (`velo_core::pad::LETTER_POSITIONS`): on AZERTY the
+/// prompt for forward shows Z, the key pressed, not W. Unset: the US letters.
+static PRINTED: OnceLock<[u8; 26]> = OnceLock::new();
+
+/// Has the prompts name letters as `printed` gives them (`gameinput::printed_letters`).
+/// Called before the hook is placed; `false` when given already.
+pub fn use_printed_letters(printed: [u8; 26]) -> bool {
+    PRINTED.set(printed).is_ok()
+}
+
+/// The keys F1's MOUSE AND KEYBOARD binds to each control (`bindings.ini`),
+/// when it is on: the prompts show those in place of the stand-in pad's.
+static BOUND_KEYS: OnceLock<Vec<(PadControl, Vec<u8>)>> = OnceLock::new();
+
+/// Has the prompts show `keys` (each control's keys, first choice first)
+/// instead of the stand-in pad's. Called before the hook is placed; `false`
+/// when keys were given already. A control that none of its keys can name
+/// (bound to the mouse wheel, or not at all: the right stick is the mouse)
+/// keeps its gamepad picture.
+pub fn use_bound_keys(keys: Vec<(PadControl, Vec<u8>)>) -> bool {
+    BOUND_KEYS.set(keys).is_ok()
+}
+
+fn input_labels(controls: &[PadControl]) -> Option<Vec<&'static str>> {
+    labels_for(BOUND_KEYS.get().map(Vec::as_slice), controls)
+}
+
+/// [`input_labels`] with the bound keys given: with them, a control shows
+/// the first of its keys that has a label; without, the stand-in pad's key.
+fn labels_for(
+    bound: Option<&[(PadControl, Vec<u8>)]>,
+    controls: &[PadControl],
+) -> Option<Vec<&'static str>> {
+    controls
+        .iter()
+        .map(|&control| match bound {
+            Some(bound) => bound
+                .iter()
+                .filter(|(bound_to, _)| *bound_to == control)
+                .flat_map(|(_, keys)| keys)
+                .find_map(|&lookup_key| key_label(lookup_key)),
+            None => key_label(fallback_key(control)),
+        })
+        .collect()
+}
+
+/// The key cap: a rounded square, clockwise.
+fn cap() -> Contour {
+    let (low, high) = (CAP_MARGIN_TWIPS, CELL_TWIPS - CAP_MARGIN_TWIPS);
+    let (near, far) = (low + CAP_RADIUS_TWIPS, high - CAP_RADIUS_TWIPS);
+    let point = |x, y| Point { x, y };
+    let corner = |cx, cy, x, y| Edge::Curve {
+        control: point(cx, cy),
+        to: point(x, y),
+    };
+    Contour {
+        start: point(near, low),
+        edges: vec![
+            Edge::Line(point(far, low)),
+            corner(high, low, high, near),
+            Edge::Line(point(high, far)),
+            corner(high, high, far, high),
+            Edge::Line(point(near, high)),
+            corner(low, high, low, far),
+            Edge::Line(point(low, near)),
+            corner(low, low, near, low),
+        ],
+    }
+}
+
+/// The labels of `keys` placed in the cell, from `glyphs`: in one row, or
+/// in two rows of two keys for four. `None` when a character has no glyph.
+fn label(keys: &[&str], glyphs: &HashMap<char, Glyph>) -> Option<Vec<Contour>> {
+    let table_rows: Vec<String> = if keys.len() == 4 {
+        keys.chunks(2).map(<[&str]>::concat).collect()
+    } else {
+        vec![keys.concat()]
+    };
+    // Each row's contours, x from the row's start, y down from the first
+    // row's baseline.
+    let mut positioned: Vec<Vec<Contour<EmPoint>>> = Vec::new();
+    let mut down = 0.0;
+    for table_row in table_rows {
+        let mut contours = Vec::new();
+        let mut pen = 0.0;
+        for character in table_row.chars() {
+            let glyph = glyphs.get(&character)?;
+            let place = |[x, y]: EmPoint| [x + pen, down - y];
+            contours.extend(glyph.contours.iter().map(|contour| contour.map(place)));
+            pen += glyph.advance_ems;
+        }
+        positioned.push(contours);
+        down += ROW_EMS;
+    }
+    let extent = |contours: &[Contour<EmPoint>], axis: usize| {
+        contours
+            .iter()
+            .flat_map(Contour::points)
+            .fold((f64::MAX, f64::MIN), |(low, high), point| {
+                (low.min(point[axis]), high.max(point[axis]))
+            })
+    };
+    let widths: Vec<(f64, f64)> = positioned
+        .iter()
+        .map(|table_row| extent(table_row, 0))
+        .collect();
+    let heights: Vec<(f64, f64)> = positioned
+        .iter()
+        .map(|table_row| extent(table_row, 1))
+        .collect();
+    let widest = widths
+        .iter()
+        .map(|(low, high)| high - low)
+        .fold(0.0, f64::max);
+    let tallest_row = heights
+        .iter()
+        .map(|(low, high)| high - low)
+        .fold(0.0, f64::max);
+    let (top, bottom) = heights
+        .iter()
+        .fold((f64::MAX, f64::MIN), |(low, high), &(left, right)| {
+            (low.min(left), high.max(right))
+        });
+    if !(widest > 0.0 && tallest_row > 0.0) {
+        return None;
+    }
+    let space_left = f64::from(CELL_TWIPS - 2 * LABEL_MARGIN_TWIPS);
+    let factor = (space_left / widest)
+        .min(space_left / (bottom - top))
+        .min(TALLEST_ROW_TWIPS / tallest_row);
+    let middle = f64::from(CELL_TWIPS) / 2.0;
+    let mut contours = Vec::new();
+    for (table_row, (low, high)) in positioned.iter().zip(&widths) {
+        // Inside the cell by construction, so the conversion keeps the value.
+        #[expect(
+            clippy::cast_possible_truncation,
+            reason = "a position inside one icon cell"
+        )]
+        let twips = |[x, y]: EmPoint| Point {
+            x: (middle + (x - (low + high) / 2.0) * factor).round() as i32,
+            y: (middle + (y - (top + bottom) / 2.0) * factor).round() as i32,
+        };
+        contours.extend(table_row.iter().map(|contour| contour.map(twips)));
+    }
+    Some(contours)
+}
+
+/// The icon number a class name ends in, after its last `_`.
+fn icon_number(name: &[u8]) -> Option<u32> {
+    let digits = name.get(name.iter().rposition(|&byte| byte == b'_')? + 1..)?;
+    if digits.is_empty() || !digits.iter().all(u8::is_ascii_digit) {
+        return None;
+    }
+    std::str::from_utf8(digits).ok()?.parse().ok()
+}
+
+/// The shapes a sprite places, back to front, when it is one still frame of
+/// placements; `None` when it changes over time or masks.
+fn still_shapes(sprite: &Sprite) -> Option<Vec<u16>> {
+    let mut positioned: Vec<(Depth, u16)> = sprite
+        .placements
+        .iter()
+        .map(|placement| match placement.change {
+            Change::Place(character) if placement.frame == 0 => Some((placement.depth, character)),
+            Change::Place(_)
+            | Change::Mask(_)
+            | Change::Replace(_)
+            | Change::Modify
+            | Change::Remove
+            | Change::Unread => None,
+        })
+        .collect::<Option<_>>()?;
+    positioned.sort_unstable();
+    if positioned.windows(2).any(|pair| pair[0].0 == pair[1].0) {
+        return None;
+    }
+    Some(positioned.into_iter().map(|(_, shape)| shape).collect())
+}
+
+/// The controls an icon number pictures.
+fn controls(number: u32) -> Option<&'static [PadControl]> {
+    ICONS
+        .iter()
+        .find(|(known, _)| *known == number)
+        .map(|(_, controls)| *controls)
+}
+
+/// How many times each character is placed, anywhere in a movie. `None`
+/// when a placement does not say what it places.
+fn uses(sprites: &[Sprite], timeline: &[Placement]) -> Option<HashMap<u16, u32>> {
+    let mut uses = HashMap::new();
+    let placements = sprites
+        .iter()
+        .flat_map(|sprite| &sprite.placements)
+        .chain(timeline);
+    for placement in placements {
+        match placement.change {
+            Change::Place(character) | Change::Mask(character) | Change::Replace(character) => {
+                *uses.entry(character).or_insert(0) += 1;
+            }
+            Change::Modify | Change::Remove => {}
+            Change::Unread => return None,
+        }
+    }
+    Some(uses)
+}
+
+/// Why a movie was not redrawn.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Refusal {
+    /// It is not the icon movie.
+    NotIconMovie,
+    /// It is the icon movie, but it places something this module cannot read.
+    Unreadable,
+    /// It is the icon movie, but no icon of it could be drawn: a glyph is
+    /// missing, or a shape is drawn elsewhere too.
+    NothingDrawn,
+}
+
+/// The icon movie, read: the movie, and each icon that may be drawn anew,
+/// as its number and its shapes back to front. An icon is left out when a
+/// shape of it is drawn elsewhere too, or is not one shape this module
+/// writes.
+struct Icons<'a> {
+    movie: Movie<'a>,
+    icons: Vec<(u32, Vec<u16>)>,
+}
+
+/// Reads `movie` as the icon movie.
+fn read_icons(movie: &[u8]) -> Result<Icons<'_>, Refusal> {
+    let movie = Movie::parse(movie).ok_or(Refusal::NotIconMovie)?;
+    // The class table first: it alone tells most movies apart. The first
+    // class of each known number names that icon's sprite.
+    let mut numbers = HashSet::new();
+    let mut desired: HashMap<u16, u32> = HashMap::new();
+    for (sprite, name) in movie.classes().ok_or(Refusal::NotIconMovie)? {
+        let Some(number) = icon_number(name).filter(|&item| controls(item).is_some()) else {
+            continue;
+        };
+        if numbers.insert(number) {
+            desired.entry(sprite).or_insert(number);
+        }
+    }
+    let has_icon = |button: PadControl| {
+        ICONS
+            .iter()
+            .any(|&(number, controls)| controls == [button] && numbers.contains(&number))
+    };
+    if numbers.len() < FEWEST_ICONS || !FACE_BUTTONS.into_iter().all(has_icon) {
+        return Err(Refusal::NotIconMovie);
+    }
+    if movie.defines_buttons() {
+        return Err(Refusal::Unreadable);
+    }
+    let sprites = movie.sprites().ok_or(Refusal::Unreadable)?;
+    let timeline = movie.timeline().ok_or(Refusal::Unreadable)?;
+    let uses = uses(&sprites, &timeline).ok_or(Refusal::Unreadable)?;
+    let mut icons: Vec<(u32, Vec<u16>)> = sprites
+        .iter()
+        .filter_map(|sprite| Some((desired.remove(&sprite.id)?, still_shapes(sprite)?)))
+        .collect();
+    if icons.iter().filter(|(_, shapes)| shapes.len() >= 2).count() < FEWEST_ICONS {
+        return Err(Refusal::NotIconMovie);
+    }
+    let definitions = movie.shape_counts();
+    icons.retain(|(_, shapes)| {
+        shapes
+            .iter()
+            .all(|shape| uses.get(shape) == Some(&1) && definitions.get(shape) == Some(&1))
+    });
+    Ok(Icons { movie, icons })
+}
+
+/// `movie` with each known icon drawn as a key cap, labelled with `glyph`'s
+/// outlines.
+#[cfg_attr(
+    not(any(windows, test)),
+    expect(dead_code, reason = "only the Windows hook draws key caps")
+)]
+pub(crate) fn key_caps(
+    movie: &[u8],
+    glyph: &dyn Fn(char) -> Option<Glyph>,
+) -> Result<Vec<u8>, Refusal> {
+    let Icons { movie, icons } = read_icons(movie)?;
+    // The font is asked for each character once.
+    let mut requested = HashSet::new();
+    let mut glyphs: HashMap<char, Glyph> = HashMap::new();
+    for character in icons
+        .iter()
+        .filter_map(|&(number, _)| input_labels(controls(number)?))
+        .flatten()
+        .flat_map(str::chars)
+    {
+        if requested.insert(character)
+            && let Some(located) = glyph(character)
+        {
+            glyphs.insert(character, located);
+        }
+    }
+    let mut bodies: Vec<ShapeBody> = Vec::new();
+    for (number, shapes) in &icons {
+        // The back shape becomes the cap, the next one the label, and any
+        // further ones nothing.
+        let [back, front, remainder @ ..] = shapes.as_slice() else {
+            continue;
+        };
+        let Some(keys) = controls(*number).and_then(input_labels) else {
+            continue;
+        };
+        let Some(label) = label(&keys, &glyphs).and_then(|label| gfx::shape(*front, BLACK, &label))
+        else {
+            continue;
+        };
+        // Fill style 0, as the title's own shapes have it: with the cap's
+        // colour as style 1, the first screen stayed black in one run.
+        bodies.push(gfx::shape(*back, WHITE, &[cap()]).ok_or(Refusal::Unreadable)?);
+        bodies.push(label);
+        for &shape in remainder {
+            bodies.push(gfx::shape(shape, BLACK, &[]).ok_or(Refusal::Unreadable)?);
+        }
+    }
+    if bodies.is_empty() {
+        return Err(Refusal::NothingDrawn);
+    }
+    movie.replace_shapes(&bodies).ok_or(Refusal::Unreadable)
+}
+
+pub(crate) const ICON_CLASS: &[u8] = b"platform_xbsx.input_icons.Main_Button_";
+
+pub(crate) fn alternate_platform(style: Option<Style>) -> &'static [u8] {
+    match style {
+        None => b"platform_xbox",
+        Some(Style::KeyCaps) => b"platform_keys",
+        Some(Style::PlayStation) => b"platform_ps5x",
+        Some(Style::Steam) => b"platform_steam",
+    }
+}
+
+pub(crate) const LOOKS: [Option<Style>; 4] = [
+    None,
+    Some(Style::KeyCaps),
+    Some(Style::PlayStation),
+    Some(Style::Steam),
+];
+
+pub(crate) const LIVE_PLATFORM: &[u8] = b"platform_live";
+
+pub(crate) const LOOK_PROBE: &[u8] = b"velo_look.Current";
+
+pub(crate) const LOOK_MARKERS: [&[u8]; LOOKS.len()] = [
+    b"velo_look.L0",
+    b"velo_look.L1",
+    b"velo_look.L2",
+    b"velo_look.L3",
+];
+
+const LIVE_BASE: &[u8] = b"velo_live.LiveIcon";
+
+pub(crate) fn icon_class(platform: &[u8], number: u32) -> Vec<u8> {
+    let mut class = platform.to_vec();
+    class.extend(ICON_CLASS.get(b"platform_xbsx".len()..).unwrap_or_default());
+    class.extend(number.to_string().bytes());
+    class
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) struct Exported {
+    pub(crate) style: Option<Style>,
+    pub(crate) numbers: u64,
+}
+
+fn live_classes(abc: &mut Abc, numbers: &[(u32, [Vec<u8>; LOOKS.len()])]) -> Option<()> {
+    let object = abc.ancestry(&SPRITE_ASSET_ANCESTRY[..1]);
+    let sprite = abc.ancestry(&SPRITE_ASSET_ANCESTRY[..6]);
+    let markers: Vec<u32> = LOOK_MARKERS
+        .iter()
+        .map(|marker| abc.class_name(marker))
+        .collect::<Option<_>>()?;
+    for &marker in &markers {
+        let constructor = Body {
+            parameters: 0,
+            max_stack: 1,
+            locals: 1,
+            code: Code::new()
+                .getlocal(0)
+                .pushscope()
+                .getlocal(0)
+                .constructsuper(0)
+                .returnvoid(),
+        };
+        abc.class(marker, &object, constructor, &[], Vec::new())?;
+    }
+    let base = abc.class_name(LIVE_BASE)?;
+    let slots = array::from_fn::<_, { LOOKS.len() }, _>(|index| {
+        abc.qname(b"", format!("veloLook{index}").as_bytes())
+    });
+    let frame = abc.qname(b"", b"veloFrame");
+    let add_child = abc.qname(b"", b"addChild");
+    let add_listener = abc.qname(b"", b"addEventListener");
+    let enter_frame = abc.string(b"enterFrame");
+    let domain = abc.qname(b"flash.system", b"ApplicationDomain");
+    let current_domain = abc.qname(b"", b"currentDomain");
+    let get_definition = abc.qname(b"", b"getDefinition");
+    let probe = abc.string(LOOK_PROBE);
+    let visible = abc.qname(b"", b"visible");
+
+    let mut code = Code::new()
+        .getlocal(0)
+        .pushscope()
+        .getlocal(0)
+        .constructsuper(0);
+    for (index, &slot) in slots.iter().enumerate() {
+        code = code
+            .getlocal(0)
+            .getlocal(index as u8 + 1)
+            .construct(0)
+            .setproperty(slot);
+    }
+    for &slot in &slots {
+        code = code
+            .getlocal(0)
+            .getlocal(0)
+            .getproperty(slot)
+            .callpropvoid(add_child, 1);
+    }
+    code = code
+        .getlocal(0)
+        .pushstring(enter_frame)
+        .getlocal(0)
+        .getproperty(frame)
+        .pushfalse()
+        .pushbyte(0)
+        .pushtrue()
+        .callpropvoid(add_listener, 5)
+        .getlocal(0)
+        .pushnull()
+        .callpropvoid(frame, 1)
+        .returnvoid();
+    let constructor = Body {
+        parameters: LOOKS.len() as u32,
+        max_stack: 8,
+        locals: LOOKS.len() as u32 + 1,
+        code,
+    };
+    let mut code = Code::new()
+        .getlocal(0)
+        .pushscope()
+        .getlex(domain)
+        .getproperty(current_domain)
+        .pushstring(probe)
+        .callproperty(get_definition, 1)
+        .setlocal(2);
+    for look in 1..LOOKS.len() {
+        code = code
+            .getlocal(0)
+            .getproperty(slots[look])
+            .getlocal(2)
+            .getlex(markers[look])
+            .strictequals()
+            .setproperty(visible);
+    }
+    code = code.getlocal(0).getproperty(slots[0]).pushtrue();
+    for &marker in &markers[1..] {
+        code = code
+            .getlocal(2)
+            .getlex(marker)
+            .strictequals()
+            .logical_not()
+            .bitand();
+    }
+    code = code.convert_b().setproperty(visible).returnvoid();
+    let on_frame = Body {
+        parameters: 1,
+        max_stack: 6,
+        locals: 3,
+        code,
+    };
+    abc.class(base, &sprite, constructor, &slots, vec![(frame, on_frame)])?;
+
+    let mut live_ancestry = sprite;
+    live_ancestry.push(base);
+    for (number, classes) in numbers {
+        let name = abc.class_name(&icon_class(LIVE_PLATFORM, *number))?;
+        let mut code = Code::new().getlocal(0).pushscope().getlocal(0);
+        for class in classes {
+            let class = abc.class_name(class)?;
+            code = code.getlex(class);
+        }
+        code = code.constructsuper(LOOKS.len() as u32).returnvoid();
+        let constructor = Body {
+            parameters: 0,
+            max_stack: LOOKS.len() as u32 + 1,
+            locals: 1,
+            code,
+        };
+        abc.class(name, &live_ancestry, constructor, &[], Vec::new())?;
+    }
+    Some(())
+}
+
+#[cfg_attr(
+    not(any(windows, test)),
+    expect(dead_code, reason = "only the Windows hook serves the icon movie")
+)]
+pub(crate) fn with_alternates(
+    bytes: &[u8],
+    looks: &[(Option<Style>, &[u8])],
+) -> Result<(Vec<u8>, Vec<Exported>), Refusal> {
+    let movie = Movie::parse(bytes).ok_or(Refusal::NotIconMovie)?;
+    let read: Vec<(Option<Style>, Icons)> = looks
+        .iter()
+        .map(|&(style, raw_bytes)| Ok((style, read_icons(raw_bytes)?)))
+        .collect::<Result<_, Refusal>>()?;
+    let mut copies = Vec::new();
+    let mut exported = Vec::with_capacity(read.len());
+    for (style, icons) in &read {
+        let mut sprites: HashMap<u32, u16> = HashMap::new();
+        for (sprite, name) in icons.movie.classes().ok_or(Refusal::Unreadable)? {
+            if let Some(number) = name
+                .strip_prefix(ICON_CLASS)
+                .and_then(|_| icon_number(name))
+            {
+                sprites.entry(number).or_insert(sprite);
+            }
+        }
+        let mut numbers = 0u64;
+        for &(number, _) in &icons.icons {
+            let Some(&sprite) = sprites.get(&number) else {
+                continue;
+            };
+            if number >= u64::BITS {
+                continue;
+            }
+            let class = icon_class(alternate_platform(*style), number);
+            copies.push(gfx::SpriteCopy {
+                from: &icons.movie,
+                sprite,
+                class,
+            });
+            numbers |= 1 << number;
+        }
+        exported.push(Exported {
+            style: *style,
+            numbers,
+        });
+    }
+    if copies.is_empty() {
+        return Err(Refusal::NothingDrawn);
+    }
+    let mut abc = Abc::new();
+    for duplicate in &copies {
+        abc.sprite_asset(&duplicate.class)
+            .ok_or(Refusal::Unreadable)?;
+    }
+    let any = exported
+        .iter()
+        .fold(0, |everything, look| everything | look.numbers);
+    let alive: Vec<(u32, [Vec<u8>; LOOKS.len()])> = (0..u64::BITS)
+        .filter(|number| any & (1 << number) != 0)
+        .map(|number| {
+            let first = exported
+                .iter()
+                .find(|look| look.numbers & (1 << number) != 0)
+                .and_then(|look| look.style);
+            let class = |style: Option<Style>| {
+                let has = exported
+                    .iter()
+                    .any(|look| look.style == style && look.numbers & (1 << number) != 0);
+                icon_class(alternate_platform(if has { style } else { first }), number)
+            };
+            (number, LOOKS.map(class))
+        })
+        .collect();
+    live_classes(&mut abc, &alive).ok_or(Refusal::Unreadable)?;
+    let abc = abc.do_abc().ok_or(Refusal::Unreadable)?;
+    let combined = movie
+        .with_sprite_copies(&copies, &abc)
+        .ok_or(Refusal::Unreadable)?;
+    Ok((combined, exported))
+}
+
+/// Hand-built movies for the tests of this module and of [`hook`].
+#[cfg(test)]
+pub(crate) mod fixtures {
+    use super::ICONS;
+
+    pub(crate) const END: u16 = 0;
+    pub(crate) const SHOW_FRAME: u16 = 1;
+    pub(crate) const PLACE_OBJECT_2: u16 = 26;
+    pub(crate) const DEFINE_SHAPE_3: u16 = 32;
+    pub(crate) const DEFINE_SPRITE: u16 = 39;
+    pub(crate) const PLACE_OBJECT_3: u16 = 70;
+    pub(crate) const SYMBOL_CLASS: u16 = 76;
+
+    /// The first sprite id the fixtures give.
+    pub(crate) const FIRST_SPRITE: u16 = 60_000;
+
+    pub(crate) fn tag(code: u16, content: &[u8]) -> Vec<u8> {
+        let mut raw_bytes = ((code << 6) | 0x3F).to_le_bytes().to_vec();
+        raw_bytes.extend(u32::try_from(content.len()).unwrap().to_le_bytes());
+        raw_bytes.extend(content);
+        raw_bytes
+    }
+
+    /// A placement of `shape` at `depth`, with a matrix.
+    pub(crate) fn place(depth: u16, shape: u16) -> Vec<u8> {
+        let mut content = vec![0b110];
+        content.extend(depth.to_le_bytes());
+        content.extend(shape.to_le_bytes());
+        tag(PLACE_OBJECT_2, &content)
+    }
+
+    /// A placement of `shape` at `depth` as a mask over deeper ones.
+    pub(crate) fn mask(depth: u16, shape: u16) -> Vec<u8> {
+        let mut content = vec![0x46];
+        content.extend(depth.to_le_bytes());
+        content.extend(shape.to_le_bytes());
+        tag(PLACE_OBJECT_2, &content)
+    }
+
+    /// The body a hand-built movie gives the shape `id`.
+    pub(crate) fn picture(identifier: u16) -> Vec<u8> {
+        [identifier.to_le_bytes(), [0xAB, 0xCD]].concat()
+    }
+
+    /// A movie of `shapes`, then sprites of their own tags, then a class
+    /// table naming characters.
+    pub(crate) fn movie(
+        shapes: &[u16],
+        sprites: &[(u16, Vec<Vec<u8>>)],
+        classes: &[(u16, String)],
+    ) -> Vec<u8> {
+        let mut raw_bytes = b"GFX\x0b\0\0\0\0\0\0\x1e\x01\0".to_vec();
+        for &shape in shapes {
+            raw_bytes.extend(tag(DEFINE_SHAPE_3, &picture(shape)));
+        }
+        for (identifier, owned) in sprites {
+            let mut content = [identifier.to_le_bytes(), [0, 0]].concat();
+            content.extend(owned.concat());
+            content.extend(tag(END, &[]));
+            raw_bytes.extend(tag(DEFINE_SPRITE, &content));
+        }
+        let mut table = u16::try_from(classes.len()).unwrap().to_le_bytes().to_vec();
+        for (identifier, name) in classes {
+            table.extend(identifier.to_le_bytes());
+            table.extend(name.bytes());
+            table.push(0);
+        }
+        raw_bytes.extend(tag(SYMBOL_CLASS, &table));
+        raw_bytes.extend(tag(END, &[]));
+        let length = u32::try_from(raw_bytes.len()).unwrap().to_le_bytes();
+        raw_bytes[4..8].copy_from_slice(&length);
+        raw_bytes
+    }
+
+    /// Every known icon with three shapes of its own, placed back to
+    /// front: 100 times its number, and the two after it.
+    pub(crate) fn known_icons() -> Vec<(u32, Vec<u16>)> {
+        ICONS
+            .iter()
+            .map(|&(number, _)| {
+                let first = 100 * u16::try_from(number).unwrap();
+                (number, vec![first, first + 1, first + 2])
+            })
+            .collect()
+    }
+
+    /// The parts of a movie, for a test to change before it is built.
+    pub(crate) struct Parts {
+        pub(crate) shapes: Vec<u16>,
+        pub(crate) sprites: Vec<(u16, Vec<Vec<u8>>)>,
+        pub(crate) classes: Vec<(u16, String)>,
+    }
+
+    impl Parts {
+        pub(crate) fn movie(&self) -> Vec<u8> {
+            movie(&self.shapes, &self.sprites, &self.classes)
+        }
+    }
+
+    /// The parts of a movie of `icons`, each a sprite placing its shapes at
+    /// depths 1, 2 and so on, with a class named for its number.
+    pub(crate) fn parts(icons: &[(u32, Vec<u16>)]) -> Parts {
+        let mut shapes: Vec<u16> = icons
+            .iter()
+            .flat_map(|(_, shapes)| shapes.clone())
+            .collect();
+        shapes.sort_unstable();
+        shapes.dedup();
+        let sprite = |index: usize| FIRST_SPRITE + u16::try_from(index).unwrap();
+        let sprites = icons
+            .iter()
+            .enumerate()
+            .map(|(index, (_, shapes))| {
+                let positioned = (1..).zip(shapes).map(|(depth, &shape)| place(depth, shape));
+                (sprite(index), positioned.collect())
+            })
+            .collect();
+        let classes = icons
+            .iter()
+            .enumerate()
+            .map(|(index, (number, _))| {
+                (
+                    sprite(index),
+                    format!("platform_xbsx.input_icons.Main_Button_{number}"),
+                )
+            })
+            .collect();
+        Parts {
+            shapes,
+            sprites,
+            classes,
+        }
+    }
+
+    pub(crate) fn icon_movie(icons: &[(u32, Vec<u16>)]) -> Vec<u8> {
+        parts(icons).movie()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::cell::Cell;
+    use std::collections::HashMap;
+    use std::time::{Duration, Instant};
+
+    use velo_core::pad::{PadControl, VK_BACK, VK_RETURN, fallback_key};
+    use velo_formats::gfx::{Contour, Edge, Point};
+
+    use super::fixtures::{
+        DEFINE_SHAPE_3, PLACE_OBJECT_3, SHOW_FRAME, icon_movie, known_icons, mask, parts, picture,
+        place, tag,
+    };
+    use super::{
+        Glyph, ICONS, Refusal, controls, icon_number, input_labels, key_caps, key_label, label,
+    };
+
+    #[test]
+    fn look_prompts_match_the_stock_controls() {
+        use PadControl as C;
+        let move_right_stick = [C::RightStickUp, C::RightStickLeft];
+        assert_eq!(input_labels(&move_right_stick), Some(vec!["I", "J"]));
+        assert_eq!(input_labels(&[C::RightStick]), Some(vec!["H"]));
+    }
+
+    /// A square half an em wide on the baseline, clockwise with y up.
+    fn square(_: char) -> Option<Glyph> {
+        Some(Glyph {
+            contours: vec![Contour {
+                start: [0.0, 0.0],
+                edges: [[0.0, 0.5], [0.5, 0.5], [0.5, 0.0], [0.0, 0.0]]
+                    .map(Edge::Line)
+                    .to_vec(),
+            }],
+            advance_ems: 0.6,
+        })
+    }
+
+    /// A square glyph for each character of `text`.
+    fn squares(contents: &str) -> HashMap<char, Glyph> {
+        contents
+            .chars()
+            .filter_map(|character| Some((character, square(character)?)))
+            .collect()
+    }
+
+    /// `movie` with `tag` as its first tag, after its 13-byte header.
+    fn with_first_tag(movie: &[u8], marker: &[u8]) -> Vec<u8> {
+        let mut raw_bytes = [&movie[..13], marker, &movie[13..]].concat();
+        let length = u32::try_from(raw_bytes.len()).unwrap().to_le_bytes();
+        raw_bytes[4..8].copy_from_slice(&length);
+        raw_bytes
+    }
+
+    /// The tags of a fixture movie (all with long headers) after its
+    /// 13-byte header: code and body.
+    fn fixture_tags(movie: &[u8]) -> Vec<(u16, &[u8])> {
+        let mut located = Vec::new();
+        let mut location = 13;
+        while location < movie.len() {
+            let code = u16::from_le_bytes([movie[location], movie[location + 1]]) >> 6;
+            let length = u32::from_le_bytes(movie[location + 2..location + 6].try_into().unwrap());
+            let finish = location + 6 + usize::try_from(length).unwrap();
+            located.push((code, &movie[location + 6..finish]));
+            location = finish;
+        }
+        located
+    }
+
+    /// The body of each shape tag of a fixture movie, by the shape's id.
+    fn shape_bodies(movie: &[u8]) -> Vec<(u16, &[u8])> {
+        fixture_tags(movie)
+            .into_iter()
+            .filter(|&(code, _)| code == DEFINE_SHAPE_3)
+            .map(|(_, content)| (u16::from_le_bytes([content[0], content[1]]), content))
+            .collect()
+    }
+
+    /// The fill a written shape has, after its id and 7 bytes of bounds.
+    fn fill(content: &[u8]) -> &[u8] {
+        &content[9..17]
+    }
+
+    const WHITE_FILL: [u8; 8] = [1, 0, 0xFF, 0xFF, 0xFF, 0xFF, 0, 0x10];
+    const BLACK_FILL: [u8; 8] = [1, 0, 0, 0, 0, 0xFF, 0, 0x10];
+
+    /// Checks that the shapes `redrawn` names were drawn anew and every
+    /// other shape kept the fixtures' picture.
+    fn redrawn_only(movie: &[u8], redrawn: impl Fn(u16) -> bool) {
+        for (identifier, content) in shape_bodies(movie) {
+            assert_eq!(
+                content != picture(identifier),
+                redrawn(identifier),
+                "{identifier}"
+            );
+        }
+    }
+
+    #[test]
+    fn every_known_icon_becomes_a_white_cap_under_a_black_label() {
+        let mut icons = known_icons();
+        // An icon whose number is not a gamepad control keeps its picture.
+        icons.push((3, vec![1, 2]));
+        let initial = icon_movie(&icons);
+
+        let redrawn = key_caps(&initial, &square).unwrap();
+
+        let bodies = shape_bodies(&redrawn);
+        assert_eq!(bodies.len(), 3 * ICONS.len() + 2);
+        for (identifier, content) in bodies {
+            let empty = [
+                &identifier.to_le_bytes()[..],
+                &[0x08, 0x00, 1, 0, 0, 0, 0, 0xFF, 0, 0x10, 0x00],
+            ]
+            .concat();
+            match (identifier < 100, identifier % 100) {
+                (true, _) => assert_eq!(content, picture(identifier), "{identifier}"),
+                (false, 0) => assert_eq!(fill(content), WHITE_FILL, "{identifier}"),
+                (false, 1) => assert_eq!(fill(content), BLACK_FILL, "{identifier}"),
+                (false, _) => assert_eq!(content, empty, "{identifier}"),
+            }
+        }
+        assert_eq!(
+            redrawn[4..8],
+            u32::try_from(redrawn.len()).unwrap().to_le_bytes()
+        );
+        // Sprites, classes and the end tag are as they were.
+        let others = |movie| {
+            fixture_tags(movie)
+                .into_iter()
+                .filter(|&(code, _)| code != DEFINE_SHAPE_3)
+                .map(|(code, content)| (code, content.to_vec()))
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(others(&redrawn), others(&initial));
+    }
+
+    #[test]
+    fn a_movie_with_few_known_icons_is_not_the_icon_movie() {
+        // 19 known numbers, the face buttons among them.
+        let mut icons = known_icons();
+        icons.retain(|&(number, _)| number >= 21);
+        icons.truncate(19);
+        icons.push((3, vec![1, 2]));
+
+        assert_eq!(
+            key_caps(&icon_movie(&icons), &square),
+            Err(Refusal::NotIconMovie)
+        );
+        assert_eq!(key_caps(b"GFX", &square), Err(Refusal::NotIconMovie));
+    }
+
+    #[test]
+    fn a_movie_with_few_icons_of_two_shapes_is_not_the_icon_movie() {
+        // Every number is known, but each icon is a single shape.
+        let icons: Vec<(u32, Vec<u16>)> = known_icons()
+            .into_iter()
+            .map(|(number, shapes)| (number, shapes[..1].to_vec()))
+            .collect();
+
+        assert_eq!(
+            key_caps(&icon_movie(&icons), &square),
+            Err(Refusal::NotIconMovie)
+        );
+    }
+
+    #[test]
+    fn a_movie_with_a_button_leaves_its_icons_alone() {
+        // A button's records name characters too.
+        let button = tag(34, &[1, 0, 0, 0, 0, 0]);
+        let movie = with_first_tag(&icon_movie(&known_icons()), &button);
+
+        assert_eq!(key_caps(&movie, &square), Err(Refusal::Unreadable));
+    }
+
+    #[test]
+    fn a_movie_without_the_face_buttons_is_not_the_icon_movie() {
+        let mut icons = known_icons();
+        icons.retain(|&(number, _)| number != 33);
+
+        assert_eq!(
+            key_caps(&icon_movie(&icons), &square),
+            Err(Refusal::NotIconMovie)
+        );
+    }
+
+    #[test]
+    fn a_movie_where_no_icon_can_be_drawn_is_left_alone() {
+        assert_eq!(
+            key_caps(&icon_movie(&known_icons()), &|_| None),
+            Err(Refusal::NothingDrawn)
+        );
+    }
+
+    #[test]
+    fn many_classes_and_sprites_are_looked_up_once_each() {
+        // Classes that each named every sprite would take minutes here.
+        let mut pieces = parts(&known_icons());
+        for index in 1..=59_999u16 {
+            pieces.classes.push((index, "extra_4".to_owned()));
+            pieces.sprites.push((index, Vec::new()));
+        }
+
+        let movie = pieces.movie();
+
+        let started = Instant::now();
+        let redrawn = key_caps(&movie, &square);
+
+        assert!(redrawn.is_ok());
+        assert!(
+            started.elapsed() < Duration::from_secs(2),
+            "{:?}",
+            started.elapsed()
+        );
+    }
+
+    #[test]
+    fn an_icon_that_shares_a_shape_with_any_sprite_keeps_its_picture() {
+        let mut pieces = parts(&known_icons());
+        // A sprite with no class draws icon 4's back shape too.
+        pieces.sprites.push((100, vec![place(1, 400)]));
+
+        let redrawn = key_caps(&pieces.movie(), &square).unwrap();
+
+        redrawn_only(&redrawn, |identifier| identifier / 100 != 4);
+    }
+
+    #[test]
+    fn an_icon_placing_something_other_than_a_shape_keeps_its_picture() {
+        let mut pieces = parts(&known_icons());
+        // Icon 4's label is no shape of the movie.
+        pieces.shapes.retain(|&shape| shape != 401);
+
+        let redrawn = key_caps(&pieces.movie(), &square).unwrap();
+
+        redrawn_only(&redrawn, |identifier| identifier / 100 != 4);
+    }
+
+    #[test]
+    fn an_icon_whose_shape_is_defined_twice_keeps_its_picture() {
+        let mut pieces = parts(&known_icons());
+        pieces.shapes.push(400);
+
+        let redrawn = key_caps(&pieces.movie(), &square).unwrap();
+
+        redrawn_only(&redrawn, |identifier| identifier / 100 != 4);
+    }
+
+    #[test]
+    fn an_icon_with_a_mask_keeps_its_picture() {
+        let mut pieces = parts(&known_icons());
+        pieces.sprites[0].1[2] = mask(3, 402);
+
+        let redrawn = key_caps(&pieces.movie(), &square).unwrap();
+
+        redrawn_only(&redrawn, |identifier| identifier / 100 != 4);
+    }
+
+    #[test]
+    fn the_back_shape_is_found_by_depth_not_by_tag_order_or_id() {
+        let icons = known_icons();
+        let mut pieces = parts(&icons);
+        // Every icon places its shapes in id order, at depths 3, 2 and 1.
+        for ((_, owned), (_, shapes)) in pieces.sprites.iter_mut().zip(&icons) {
+            *owned = (1..=3)
+                .rev()
+                .zip(shapes)
+                .map(|(depth, &shape)| place(depth, shape))
+                .collect();
+        }
+
+        let redrawn = key_caps(&pieces.movie(), &square).unwrap();
+
+        for (identifier, content) in shape_bodies(&redrawn) {
+            match identifier % 100 {
+                2 => assert_eq!(fill(content), WHITE_FILL, "{identifier}"),
+                1 => assert_eq!(fill(content), BLACK_FILL, "{identifier}"),
+                _ => assert_eq!(content.len(), 13, "{identifier}"),
+            }
+        }
+    }
+
+    #[test]
+    fn an_icon_that_changes_over_frames_keeps_its_picture() {
+        let mut pieces = parts(&known_icons());
+        // Icon 4 places its last shape in a second frame.
+        pieces.sprites[0].1.insert(2, tag(SHOW_FRAME, &[]));
+
+        let redrawn = key_caps(&pieces.movie(), &square).unwrap();
+
+        redrawn_only(&redrawn, |identifier| identifier / 100 != 4);
+    }
+
+    #[test]
+    fn a_placement_that_cannot_be_read_leaves_the_movie_alone() {
+        let mut pieces = parts(&known_icons());
+        pieces
+            .sprites
+            .push((100, vec![tag(PLACE_OBJECT_3, &[0, 0, 1, 0])]));
+
+        assert_eq!(key_caps(&pieces.movie(), &square), Err(Refusal::Unreadable));
+    }
+
+    #[test]
+    fn a_second_icon_with_a_number_keeps_its_picture() {
+        let mut icons = known_icons();
+        icons.push((30, vec![1, 2]));
+
+        let redrawn = key_caps(&icon_movie(&icons), &square).unwrap();
+
+        redrawn_only(&redrawn, |identifier| identifier >= 100);
+    }
+
+    #[test]
+    fn an_icon_whose_key_has_no_glyph_keeps_its_picture() {
+        let no_arrows = |character: char| {
+            if ('\u{2190}'..='\u{2193}').contains(&character) {
+                None
+            } else {
+                square(character)
+            }
+        };
+
+        let redrawn = key_caps(&icon_movie(&known_icons()), &no_arrows).unwrap();
+
+        // Icons 4 to 11 are the direction pad's, on the arrow keys.
+        redrawn_only(&redrawn, |identifier| {
+            !(4..=11).contains(&(identifier / 100))
+        });
+    }
+
+    #[test]
+    fn the_enter_key_labels_the_a_button_and_backspace_the_b_button() {
+        let only = |desired: char| {
+            move |character: char| {
+                if character == desired {
+                    square(character)
+                } else {
+                    None
+                }
+            }
+        };
+
+        let enter = key_caps(&icon_movie(&known_icons()), &only('\u{21B5}')).unwrap();
+        let backspace = key_caps(&icon_movie(&known_icons()), &only('\u{232B}')).unwrap();
+
+        redrawn_only(&enter, |identifier| identifier / 100 == 30);
+        redrawn_only(&backspace, |identifier| identifier / 100 == 31);
+        assert_eq!(key_label(VK_RETURN), Some("\u{21B5}"));
+        assert_eq!(key_label(VK_BACK), Some("\u{232B}"));
+        assert_eq!(controls(30), Some(&[PadControl::A][..]));
+        assert_eq!(controls(31), Some(&[PadControl::B][..]));
+    }
+
+    #[test]
+    fn each_character_is_asked_for_once() {
+        let requested = Cell::new(0);
+        let counting = |character| {
+            requested.set(requested.get() + 1);
+            square(character)
+        };
+
+        key_caps(&icon_movie(&known_icons()), &counting).unwrap();
+
+        // Arrows 4, letters 16, "Esc" and "Tab" 5 more, Enter and Backspace 2.
+        assert_eq!(requested.get(), 27);
+    }
+
+    #[test]
+    fn every_key_of_the_stand_in_pad_has_a_label() {
+        for control in ICONS.iter().flat_map(|(_, controls)| controls.iter()) {
+            assert!(key_label(fallback_key(*control)).is_some(), "{control:?}");
+        }
+        assert_eq!(key_label(0x1B), Some("Esc"));
+        assert_eq!(key_label(b'Q'), Some("Q"));
+        assert_eq!(key_label(0x70), Some("F1"));
+        assert_eq!(key_label(0xFF), None);
+    }
+
+    #[test]
+    fn bound_keys_name_each_control_by_its_first_key_with_a_label() {
+        use super::labels_for;
+        let bound = vec![
+            (PadControl::A, vec![0x0E, 0x10, 0x0D]),
+            (PadControl::RightTrigger, vec![0x01]),
+            (PadControl::X, vec![0x20]),
+            (PadControl::Y, vec![b'5']),
+        ];
+        assert_eq!(
+            labels_for(Some(&bound), &[PadControl::A]),
+            Some(vec!["Shift"])
+        );
+        assert_eq!(
+            labels_for(Some(&bound), &[PadControl::RightTrigger]),
+            Some(vec!["LMB"])
+        );
+        assert_eq!(
+            labels_for(Some(&bound), &[PadControl::X, PadControl::Y]),
+            Some(vec!["Space", "5"])
+        );
+        // Not bound (the right stick is the mouse): the gamepad picture stays.
+        assert_eq!(labels_for(Some(&bound), &[PadControl::RightStickUp]), None);
+        // Without bindings, the stand-in pad's keys.
+        assert_eq!(labels_for(None, &[PadControl::A]), Some(vec!["\u{21B5}"]));
+    }
+
+    fn line(x: i32, y: i32) -> Edge {
+        Edge::Line(Point { x, y })
+    }
+
+    #[test]
+    fn one_character_is_centred_at_the_tallest_size() {
+        // Half an em drawn 640 twips tall, around the middle of a 1280-twip
+        // cell.
+        assert_eq!(
+            label(&["A"], &squares("A")),
+            Some(vec![Contour {
+                start: Point { x: 320, y: 960 },
+                edges: vec![
+                    line(320, 320),
+                    line(960, 320),
+                    line(960, 960),
+                    line(320, 960)
+                ],
+            }])
+        );
+    }
+
+    #[test]
+    fn four_keys_are_set_in_two_rows_inside_the_margin() {
+        let contours = label(&["A", "B", "C", "D"], &squares("ABCD")).unwrap();
+
+        // 1.55 ems of height fill the 780 twips between the margins.
+        let starts: Vec<Point> = contours.iter().map(|contour| contour.start).collect();
+        assert_eq!(
+            starts,
+            [
+                Point { x: 363, y: 502 },
+                Point { x: 665, y: 502 },
+                Point { x: 363, y: 1030 },
+                Point { x: 665, y: 1030 },
+            ]
+        );
+        assert_eq!(
+            contours[0].edges,
+            [
+                line(363, 250),
+                line(615, 250),
+                line(615, 502),
+                line(363, 502)
+            ]
+        );
+    }
+
+    #[test]
+    fn two_keys_of_four_characters_stay_in_one_row() {
+        let contours = label(&["Esc", "\u{21B5}"], &squares("Esc\u{21B5}")).unwrap();
+
+        assert_eq!(contours.len(), 4);
+        assert!(
+            contours
+                .iter()
+                .all(|contour| contour.start.y == contours[0].start.y)
+        );
+    }
+
+    #[test]
+    fn a_label_with_a_character_without_a_glyph_is_not_drawn() {
+        assert_eq!(label(&["A", "B"], &squares("A")), None);
+        assert_eq!(label(&[], &squares("A")), None);
+    }
+
+    #[test]
+    fn a_class_name_gives_the_number_after_its_last_underscore() {
+        assert_eq!(icon_number(b"icon_12"), Some(12));
+        assert_eq!(icon_number(b"a_b_7"), Some(7));
+        assert_eq!(icon_number(b"7"), None);
+        assert_eq!(icon_number(b"icon_"), None);
+        assert_eq!(icon_number(b"icon_1a"), None);
+        assert_eq!(icon_number(b""), None);
+        assert_eq!(icon_number(b"icon_99999999999"), None);
+    }
+
+    #[test]
+    fn the_served_icon_movie_exports_every_look_under_its_own_classes() {
+        use velo_formats::gfx::{Change, Movie};
+
+        use super::playstation::tests::title_like;
+        use super::{ICON_CLASS, Style, alternate_platform, with_alternates};
+
+        let owned = title_like();
+        let keys = Style::KeyCaps.redraw(&owned, &square).unwrap();
+        let looks: [(Option<Style>, &[u8]); 2] = [(None, &owned), (Some(Style::KeyCaps), &keys)];
+
+        let (combined, exported) = with_alternates(&keys, &looks).unwrap();
+
+        let movie = Movie::parse(&combined).expect("a whole movie, its length in its header");
+        let classes = movie.classes().unwrap();
+        let sprites = movie.sprites().unwrap();
+        let counts = movie.shape_counts();
+        for look in &exported {
+            assert!(look.numbers.count_ones() >= 20, "{look:?}");
+            for number in (0..u64::BITS).filter(|index| look.numbers & (1 << index) != 0) {
+                let mut name = alternate_platform(look.style).to_vec();
+                name.extend(&ICON_CLASS[b"platform_xbsx".len()..]);
+                name.extend(number.to_string().bytes());
+                let (sprite, _) = classes
+                    .iter()
+                    .find(|(_, class)| *class == name.as_slice())
+                    .unwrap();
+                let sprite = sprites
+                    .iter()
+                    .find(|this_sprite| this_sprite.id == *sprite)
+                    .unwrap();
+                for placement in &sprite.placements {
+                    if let Change::Place(shape) = placement.change {
+                        assert_eq!(counts.get(&shape), Some(&1), "{name:?}");
+                    }
+                }
+            }
+        }
+        let base = Movie::parse(&keys).unwrap();
+        for (identifier, class) in base.classes().unwrap() {
+            assert!(classes.contains(&(identifier, class)));
+        }
+        assert_eq!(
+            exported.iter().map(|look| look.style).collect::<Vec<_>>(),
+            [None, Some(Style::KeyCaps)]
+        );
+    }
+}

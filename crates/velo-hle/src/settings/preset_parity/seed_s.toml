@@ -1,0 +1,90 @@
+[meta]
+profile = "auto"
+console = "series-s"
+
+[display]
+resolution = "2560x1440"
+window_mode = "fullscreen"
+frame_pacing = "manual"
+frame_rate = 60
+vsync = true
+hdr = true
+hdr_peak_nits = 1500
+hdr_paper_white = 250
+
+[graphics]
+upscaler = "fsr"
+upscaler_mode = "native"
+rr_mode = "default"
+dlss_preset = "k"
+sharpen_mode = "cas"
+frame_generator = "skodar"
+frame_generation = "3x"
+reflex = "off"
+rt_ultra = "max"
+rt_gi_ultra = true
+depth_of_field = false
+vignette = false
+heatwave = false
+tree_tessellation_enabled = true
+hair_tile_shadows = false
+rr_rt_blend = "on"
+aniso_16 = false
+weather_fix = false
+ui_half = "off"
+low_memory = "off"
+vram_limit = "80%"
+stream_budget = 1234
+card_budget = 99
+
+[graphics.game]
+particle_quality = "low"
+subsurface_scatter_quality = "low"
+tessellation = "low"
+texture_quality = "low"
+volumetrics_quality = "low"
+water_quality = "low"
+decal_quality = "low"
+deepsurface_quality = "low"
+fur_display_quality = "low"
+hair_gpu_memory_budget = "low"
+hair_simulation_quality = "low"
+texture_streaming_quality = "low"
+ped_max_texture_quality = "low"
+ped_prop_max_texture_quality = "low"
+pom_quality = "low"
+shadow_alpha_shadow_quality = "low"
+shadow_grass_shadows = "low"
+shadow_long_shadows = "low"
+shadow_particle_shadows = "low"
+ssro_sample_count = "low"
+vehicle_lod_bias = "low"
+vehicle_max_texture_quality = "low"
+vehicle_hd_count = "low"
+volumetrics_lighting_quality = "low"
+volumetrics_raymarch_resolution_unclamped = "low"
+water_lighting_quality = "low"
+water_simulation_quality = "low"
+water_surface_wave_sim_quality = "low"
+water_tessellation_quality = "low"
+weapon_max_texture_quality = "low"
+timecycle_quality = "low"
+bvh_quality = "low"
+directional_shadow_quality = "low"
+local_shadow_quality = "low"
+shadow_soft_shadows = "low"
+shadow_quality = "medium"
+sync_interval = "2"
+alpha_transmission = "ultra"
+motion_blur = "on"
+motion_blur_scale = "0.5"
+hdr_vignette = "0.50"
+lod_scale = "1.5"
+
+[controls]
+preset = "vodka"
+first_person = true
+ds_haptics = false
+
+[ui]
+panel_opacity = 50

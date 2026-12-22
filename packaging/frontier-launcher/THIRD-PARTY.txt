@@ -1,0 +1,41 @@
+Third-party software in this package
+
+velo itself (bin\velo.exe, bin\velo-znver5.exe, bin\shader_tune_table.json, the built-in shader translator, the launcher scripts) is
+licensed under the GNU GPL v3 or later (GPL-3.0-or-later), built upon upstream open-source
+Xbox Series / GDK compatibility-layer work under GPL-3.0-or-later.
+The files below are their makers' and are included as their licences allow for redistribution with an
+application. Each is the maker's unmodified file, pinned by SHA-256 in SHA256SUMS.txt.
+
+bin\D3D12\D3D12Core.dll, d3d12SDKLayers.dll
+    Microsoft DirectX 12 Agility SDK 1.620.2. Microsoft Agility SDK licence:
+    see https://www.nuget.org/packages/Microsoft.Direct3D.D3D12
+
+bin\msvcp140.dll, vcruntime140.dll, vcruntime140_1.dll
+    Microsoft Visual C++ Redistributable 14.50. Microsoft Software License Terms for Visual Studio
+    (distributable code): https://visualstudio.microsoft.com/license-terms/
+
+bin\dlss\nvngx_dlss.dll, nvngx_dlssd.dll, nvngx_dlssg.dll
+    NVIDIA DLSS 310.9.16 (Super Resolution, Ray Reconstruction, Frame Generation). NVIDIA's licence:
+    see https://github.com/NVIDIA/DLSS and bin\streamline\nvngx_dlss.license.txt
+
+bin\streamline\sl.*.dll, nvngx_dlss.dll, nvngx_dlssg.dll
+    NVIDIA Streamline SDK 2.14.16 and Reflex. NVIDIA's licences:
+    see https://github.com/NVIDIA-RTX/Streamline and bin\streamline\license.txt, reflex.license.txt, nis.license.txt
+
+bin\fsr\amd_fidelityfx_*_dx12.dll
+    AMD FidelityFX SDK (loader 2.3, upscaler 4.1.2, frame generation 4.0.2, build 4555). MIT licence,
+    see https://github.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK
+
+bin\SDL3.dll
+    SDL 3.4.20. zlib licence, see https://github.com/libsdl-org/SDL
+
+Statically linked open-source libraries in bin\velo.exe and bin\velo-znver5.exe:
+    libdeflate 1.27 (Eric Biggers), MIT licence (built from third-party\libdeflate-1.27 in the source):
+    zlib decompression. https://github.com/ebiggers/libdeflate
+    libopus 1.5.2 (Xiph.Org Foundation and others), BSD 3-clause licence (linked via crates\velo-hle\lib\opus.lib):
+    Opus audio decoding. https://opus-codec.org
+
+No game files are part of this package: you must supply your own GDK title directory.
+
+RenoDX (https://github.com/clshortfuse/renodx), MIT License, Copyright (c) 2023-2026 Carlos Lopez (clshortfuse) and
+RenoDX Contributors: the tone mapping methodology (RenoDRT) and grading conventions used by the HDR shaders.

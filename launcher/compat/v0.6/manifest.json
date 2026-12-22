@@ -1,0 +1,9 @@
+{
+  "commit": "e605cbdbc8c0eeaef2b1f1047eb7ba71c81792c5",
+  "files": {
+    "bin/velo.exe": "V06_V3",
+    "bin/velo-znver5.exe": "V06_ZEN"
+  },
+  "release": "v0.6",
+  "universal_zip": null
+}

@@ -1,0 +1,26 @@
+[workspace]
+members=["crates/velo-settings-core","crates/velo-settings","apps/velo-launcher","crates/velo-ui","crates/velo-ui-d3d12"]
+resolver="3"
+
+[workspace.package]
+version="0.1.0"
+edition="2024"
+publish=false
+[workspace.dependencies]
+velo-settings-core={path="crates/velo-settings-core"}
+bytemuck={version="1.25",features=["derive"]}
+fontdue="0.9"
+png="0.18"
+windows="0.62.2"
+velo-ui={path="crates/velo-ui"}
+velo-ui-d3d12={path="crates/velo-ui-d3d12"}
+serde={version="1",features=["derive"]}
+serde_json="1"
+sha2="0.10"
+anyhow="1"
+# Keep the pipeline contract matrix fast in the test profile.
+[profile.test.package.velo-settings-core]
+opt-level = 2
+
+[profile.release]
+strip=true

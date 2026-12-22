@@ -1,0 +1,826 @@
+{
+  "commit": "e605cbdbc8c0eeaef2b1f1047eb7ba71c81792c5",
+  "facts": {
+    "assets": {
+      "kind": "bool"
+    },
+    "base": {
+      "kind": "int",
+      "max": 1000000,
+      "min": 0,
+      "step": 1
+    },
+    "budget_low": {
+      "kind": "bool"
+    },
+    "budget_safe": {
+      "kind": "bool"
+    },
+    "cap_collision": {
+      "kind": "bool"
+    },
+    "compatible_upscaler": {
+      "kind": "bool"
+    },
+    "duplicate_chord": {
+      "kind": "bool"
+    },
+    "dxgi_owners": {
+      "kind": "int",
+      "max": 1000000,
+      "min": 0,
+      "step": 1
+    },
+    "external_cap": {
+      "kind": "bool"
+    },
+    "force_sync": {
+      "kind": "bool"
+    },
+    "hdr_capable": {
+      "kind": "bool"
+    },
+    "hdr_requested": {
+      "kind": "bool"
+    },
+    "heavy": {
+      "kind": "bool"
+    },
+    "hz": {
+      "kind": "int",
+      "max": 1000000,
+      "min": 0,
+      "step": 1
+    },
+    "max_multiplier": {
+      "kind": "int",
+      "max": 1000000,
+      "min": 0,
+      "step": 1
+    },
+    "mouse": {
+      "kind": "bool"
+    },
+    "owners": {
+      "kind": "int",
+      "max": 1000000,
+      "min": 0,
+      "step": 1
+    },
+    "reflex_forced": {
+      "kind": "bool"
+    },
+    "rtss": {
+      "kind": "bool"
+    },
+    "rtx50": {
+      "kind": "bool"
+    },
+    "smooth_motion": {
+      "kind": "bool"
+    },
+    "static_limit": {
+      "kind": "bool"
+    },
+    "supported": {
+      "kind": "bool"
+    },
+    "tearing": {
+      "kind": "bool"
+    },
+    "unknown_menu": {
+      "kind": "bool"
+    },
+    "unlock_verified": {
+      "kind": "bool"
+    },
+    "unsupported_sync": {
+      "kind": "bool"
+    },
+    "unverified_reader": {
+      "kind": "bool"
+    },
+    "vectors": {
+      "kind": "bool"
+    },
+    "vram_mib": {
+      "kind": "int",
+      "max": 1000000,
+      "min": 0,
+      "step": 1
+    },
+    "winmm_owners": {
+      "kind": "int",
+      "max": 1000000,
+      "min": 0,
+      "step": 1
+    },
+    "xefg": {
+      "kind": "bool"
+    },
+    "xell_exclusive": {
+      "kind": "bool"
+    }
+  },
+  "format": "velo.settings",
+  "major": 1,
+  "minor": 0,
+  "policy": 1,
+  "release": "v0.6",
+  "settings": [
+    {
+      "codec": "literal",
+      "consumer_verified": {
+        "id": "legacy.frame_rate",
+        "route": "game",
+        "test": "legacy_mapping"
+      },
+      "default": "unlimited",
+      "default_by": [],
+      "domain": {
+        "kind": "enum",
+        "values": [
+          "default",
+          "30",
+          "40",
+          "60",
+          "120",
+          "240",
+          "unlimited"
+        ]
+      },
+      "env": "VELO_FRAME_RATE",
+      "group": "pacing",
+      "help": "frame_rate.help",
+      "ini": {
+        "file": "game_settings",
+        "key": "frame_rate",
+        "section": "picture"
+      },
+      "key": "frame_rate",
+      "label": "frame_rate",
+      "lock_env": true,
+      "order": 0,
+      "owner": "game",
+      "page": "display",
+      "preset": true,
+      "rebuilds_shaders": false,
+      "surfaces": [
+        "launcher",
+        "f10"
+      ],
+      "tier": "advanced",
+      "when": "now"
+    },
+    {
+      "codec": "literal",
+      "consumer_verified": {
+        "id": "legacy.frame_generator",
+        "route": "game",
+        "test": "legacy_mapping"
+      },
+      "default": "default",
+      "default_by": [],
+      "domain": {
+        "kind": "enum",
+        "values": [
+          "default",
+          "skodar",
+          "dlss",
+          "fsr",
+          "mvfg",
+          "ditto"
+        ]
+      },
+      "env": "VELO_FRAME_GENERATOR",
+      "group": "pacing",
+      "help": "frame_generator.help",
+      "ini": {
+        "file": "game_settings",
+        "key": "frame_generator",
+        "section": "picture"
+      },
+      "key": "frame_generator",
+      "label": "frame_generator",
+      "lock_env": true,
+      "order": 1,
+      "owner": "game",
+      "page": "display",
+      "preset": true,
+      "rebuilds_shaders": false,
+      "surfaces": [
+        "launcher",
+        "f10"
+      ],
+      "tier": "advanced",
+      "when": "start"
+    },
+    {
+      "codec": "literal",
+      "consumer_verified": {
+        "id": "legacy.frame_generation",
+        "route": "game",
+        "test": "legacy_mapping"
+      },
+      "default": "default",
+      "default_by": [],
+      "domain": {
+        "kind": "enum",
+        "values": [
+          "default",
+          "off",
+          "2x",
+          "3x",
+          "4x",
+          "5x",
+          "6x"
+        ]
+      },
+      "env": "VELO_FRAME_GENERATION",
+      "group": "pacing",
+      "help": "frame_generation.help",
+      "ini": {
+        "file": "game_settings",
+        "key": "frame_generation",
+        "section": "picture"
+      },
+      "key": "frame_generation",
+      "label": "frame_generation",
+      "lock_env": true,
+      "order": 2,
+      "owner": "game",
+      "page": "display",
+      "preset": true,
+      "rebuilds_shaders": false,
+      "surfaces": [
+        "launcher",
+        "f10"
+      ],
+      "tier": "advanced",
+      "when": "now"
+    },
+    {
+      "codec": "literal",
+      "consumer_verified": {
+        "id": "legacy.reflex",
+        "route": "game",
+        "test": "legacy_mapping"
+      },
+      "default": "default",
+      "default_by": [],
+      "domain": {
+        "kind": "enum",
+        "values": [
+          "default",
+          "off",
+          "on",
+          "boost"
+        ]
+      },
+      "env": "VELO_REFLEX",
+      "group": "pacing",
+      "help": "reflex.help",
+      "ini": {
+        "file": "game_settings",
+        "key": "reflex",
+        "section": "picture"
+      },
+      "key": "reflex",
+      "label": "reflex",
+      "lock_env": true,
+      "order": 3,
+      "owner": "game",
+      "page": "display",
+      "preset": true,
+      "rebuilds_shaders": false,
+      "surfaces": [
+        "launcher",
+        "f10"
+      ],
+      "tier": "advanced",
+      "when": "now"
+    },
+    {
+      "codec": "literal",
+      "consumer_verified": {
+        "id": "legacy.upscaler",
+        "route": "game",
+        "test": "legacy_mapping"
+      },
+      "default": "default",
+      "default_by": [],
+      "domain": {
+        "kind": "enum",
+        "values": [
+          "default",
+          "off",
+          "dlss",
+          "dlss-rr",
+          "fsr",
+          "dittosr",
+          "xess"
+        ]
+      },
+      "env": "VELO_UPSCALER",
+      "group": "pacing",
+      "help": "upscaler.help",
+      "ini": {
+        "file": "game_settings",
+        "key": "upscaler",
+        "section": "picture"
+      },
+      "key": "upscaler",
+      "label": "upscaler",
+      "lock_env": true,
+      "order": 4,
+      "owner": "game",
+      "page": "display",
+      "preset": true,
+      "rebuilds_shaders": false,
+      "surfaces": [
+        "launcher",
+        "f10"
+      ],
+      "tier": "advanced",
+      "when": "now"
+    },
+    {
+      "codec": "literal",
+      "consumer_verified": {
+        "id": "legacy.upscaler_mode",
+        "route": "game",
+        "test": "legacy_mapping"
+      },
+      "default": "default",
+      "default_by": [],
+      "domain": {
+        "kind": "enum",
+        "values": [
+          "default",
+          "native",
+          "quality",
+          "balanced",
+          "performance",
+          "ultra quality",
+          "ultra performance"
+        ]
+      },
+      "env": "VELO_UPSCALER_SCALE",
+      "group": "pacing",
+      "help": "upscaler_mode.help",
+      "ini": {
+        "file": "game_settings",
+        "key": "upscaler_mode",
+        "section": "picture"
+      },
+      "key": "upscaler_mode",
+      "label": "upscaler_mode",
+      "lock_env": true,
+      "order": 5,
+      "owner": "game",
+      "page": "display",
+      "preset": true,
+      "rebuilds_shaders": false,
+      "surfaces": [
+        "launcher",
+        "f10"
+      ],
+      "tier": "advanced",
+      "when": "now"
+    },
+    {
+      "codec": "literal",
+      "consumer_verified": {
+        "id": "legacy.sync_interval",
+        "route": "game",
+        "test": "legacy_mapping"
+      },
+      "default": "default",
+      "default_by": [],
+      "domain": {
+        "kind": "enum",
+        "values": [
+          "default",
+          "1",
+          "2",
+          "3",
+          "4"
+        ]
+      },
+      "env": "VELO_SYNC_INTERVAL",
+      "group": "pacing",
+      "help": "sync_interval.help",
+      "ini": {
+        "file": "game_settings",
+        "key": "sync_interval",
+        "section": "picture"
+      },
+      "key": "sync_interval",
+      "label": "sync_interval",
+      "lock_env": true,
+      "order": 6,
+      "owner": "game",
+      "page": "display",
+      "preset": true,
+      "rebuilds_shaders": false,
+      "surfaces": [
+        "launcher",
+        "f10"
+      ],
+      "tier": "advanced",
+      "when": "now"
+    },
+    {
+      "codec": "literal",
+      "consumer_verified": {
+        "id": "legacy.frame_warp",
+        "route": "env",
+        "test": "legacy_mapping"
+      },
+      "default": "off",
+      "default_by": [],
+      "domain": {
+        "kind": "enum",
+        "values": [
+          "off",
+          "on"
+        ]
+      },
+      "env": "VELO_FRAME_WARP",
+      "group": "pacing",
+      "help": "frame_warp.help",
+      "ini": {
+        "file": "options",
+        "key": "frame_warp",
+        "section": ""
+      },
+      "key": "frame_warp",
+      "label": "frame_warp",
+      "lock_env": true,
+      "order": 7,
+      "owner": "options",
+      "page": "display",
+      "preset": true,
+      "rebuilds_shaders": false,
+      "surfaces": [
+        "launcher"
+      ],
+      "tier": "advanced",
+      "when": "start"
+    },
+    {
+      "codec": "literal",
+      "consumer_verified": {
+        "id": "legacy.streamline",
+        "route": "env",
+        "test": "legacy_mapping"
+      },
+      "default": "on",
+      "default_by": [],
+      "domain": {
+        "kind": "enum",
+        "values": [
+          "on",
+          "off"
+        ]
+      },
+      "env": "VELO_FG_BACKEND",
+      "group": "pacing",
+      "help": "streamline.help",
+      "ini": {
+        "file": "options",
+        "key": "streamline",
+        "section": ""
+      },
+      "key": "streamline",
+      "label": "streamline",
+      "lock_env": true,
+      "order": 8,
+      "owner": "options",
+      "page": "display",
+      "preset": true,
+      "rebuilds_shaders": false,
+      "surfaces": [
+        "launcher"
+      ],
+      "tier": "advanced",
+      "when": "start"
+    },
+    {
+      "codec": "one_zero",
+      "consumer_verified": {
+        "id": "legacy.mfg_unlocker",
+        "route": "env",
+        "test": "legacy_mapping"
+      },
+      "default": "auto",
+      "default_by": [],
+      "domain": {
+        "kind": "enum",
+        "values": [
+          "auto",
+          "on",
+          "off"
+        ]
+      },
+      "env": "VELO_MFG_UNLOCKER",
+      "group": "frame_generation",
+      "help": "mfg_unlocker.help",
+      "ini": {
+        "file": "options",
+        "key": "mfg_unlocker",
+        "section": ""
+      },
+      "key": "mfg_unlocker",
+      "label": "mfg_unlocker",
+      "lock_env": true,
+      "order": 9,
+      "owner": "options",
+      "page": "graphics",
+      "preset": false,
+      "rebuilds_shaders": false,
+      "surfaces": [
+        "launcher"
+      ],
+      "tier": "advanced",
+      "when": "start"
+    },
+    {
+      "codec": "one_zero",
+      "consumer_verified": {
+        "id": "legacy.vsync",
+        "route": "env",
+        "test": "legacy_mapping"
+      },
+      "default": "default",
+      "default_by": [],
+      "domain": {
+        "kind": "enum",
+        "values": [
+          "default",
+          "off",
+          "on"
+        ]
+      },
+      "env": "VELO_VSYNC",
+      "group": "pacing",
+      "help": "vsync.help",
+      "ini": {
+        "file": "options",
+        "key": "vsync",
+        "section": ""
+      },
+      "key": "vsync",
+      "label": "vsync",
+      "lock_env": true,
+      "order": 10,
+      "owner": "options",
+      "page": "display",
+      "preset": true,
+      "rebuilds_shaders": false,
+      "surfaces": [
+        "launcher"
+      ],
+      "tier": "advanced",
+      "when": "start"
+    },
+    {
+      "codec": "one_zero",
+      "consumer_verified": {
+        "id": "legacy.no_tearing",
+        "route": "env",
+        "test": "legacy_mapping"
+      },
+      "default": "default",
+      "default_by": [],
+      "domain": {
+        "kind": "enum",
+        "values": [
+          "default",
+          "off",
+          "on"
+        ]
+      },
+      "env": "VELO_NO_TEARING",
+      "group": "pacing",
+      "help": "no_tearing.help",
+      "ini": {
+        "file": "options",
+        "key": "no_tearing",
+        "section": ""
+      },
+      "key": "no_tearing",
+      "label": "no_tearing",
+      "lock_env": true,
+      "order": 11,
+      "owner": "options",
+      "page": "display",
+      "preset": true,
+      "rebuilds_shaders": false,
+      "surfaces": [
+        "launcher"
+      ],
+      "tier": "advanced",
+      "when": "start"
+    },
+    {
+      "codec": "literal",
+      "consumer_verified": {
+        "id": "legacy.fg_target",
+        "route": "env",
+        "test": "legacy_mapping"
+      },
+      "default": "off",
+      "default_by": [],
+      "domain": {
+        "kind": "text",
+        "max_bytes": 4
+      },
+      "env": "VELO_FG_TARGET",
+      "group": "pacing",
+      "help": "fg_target.help",
+      "ini": {
+        "file": "options",
+        "key": "fg_target",
+        "section": ""
+      },
+      "key": "fg_target",
+      "label": "fg_target",
+      "lock_env": true,
+      "order": 12,
+      "owner": "options",
+      "page": "display",
+      "preset": true,
+      "rebuilds_shaders": false,
+      "surfaces": [
+        "launcher"
+      ],
+      "tier": "advanced",
+      "when": "start"
+    },
+    {
+      "codec": "literal",
+      "consumer_verified": {
+        "id": "legacy.rr_mode",
+        "route": "game",
+        "test": "legacy_mapping"
+      },
+      "default": "default",
+      "default_by": [],
+      "domain": {
+        "kind": "enum",
+        "values": [
+          "default",
+          "native",
+          "quality",
+          "balanced",
+          "performance",
+          "ultra performance"
+        ]
+      },
+      "env": "VELO_DLSS_RR_SCALE",
+      "group": "pacing",
+      "help": "rr_mode.help",
+      "ini": {
+        "file": "game_settings",
+        "key": "rr_mode",
+        "section": "picture"
+      },
+      "key": "rr_mode",
+      "label": "rr_mode",
+      "lock_env": true,
+      "order": 13,
+      "owner": "game",
+      "page": "display",
+      "preset": true,
+      "rebuilds_shaders": false,
+      "surfaces": [
+        "launcher",
+        "f10"
+      ],
+      "tier": "simple",
+      "when": "reset"
+    },
+    {
+      "codec": "shown_fps",
+      "consumer_verified": {
+        "id": "gpu.frame_cap",
+        "route": "env",
+        "test": "cap_reaches_sleep"
+      },
+      "default": "off",
+      "default_by": [],
+      "domain": {
+        "kind": "text",
+        "max_bytes": 8
+      },
+      "env": "VELO_FRAME_CAP",
+      "group": "look.tab.frames",
+      "help": "fps.shown.help",
+      "ini": {
+        "file": "options",
+        "key": "frame_cap",
+        "section": ""
+      },
+      "key": "frame_cap",
+      "label": "fps.shown",
+      "lock_env": true,
+      "order": 30,
+      "owner": "options",
+      "page": "start",
+      "preset": true,
+      "reason": "fps.start",
+      "rebuilds_shaders": false,
+      "surfaces": [
+        "launcher",
+        "f10"
+      ],
+      "tier": "advanced",
+      "when": "start"
+    },
+    {
+      "codec": "literal",
+      "consumer_verified": {
+        "id": "game.overlay_style",
+        "route": "ui",
+        "test": "the_menu_style_is_kept_in_settings_ini_and_read_back_both_ways"
+      },
+      "default": "quick",
+      "default_by": [],
+      "domain": {
+        "kind": "enum",
+        "values": [
+          "quick",
+          "classic"
+        ]
+      },
+      "group": "look.tab.display",
+      "help": "overlay_style.help",
+      "ini": {
+        "file": "game_settings",
+        "key": "overlay_style",
+        "section": "picture"
+      },
+      "key": "overlay_style",
+      "label": "overlay_style",
+      "lock_env": false,
+      "order": 31,
+      "owner": "game",
+      "page": "start",
+      "preset": false,
+      "rebuilds_shaders": false,
+      "surfaces": [
+        "launcher",
+        "f10"
+      ],
+      "tier": "simple",
+      "when": "now"
+    },
+    {
+      "codec": "literal",
+      "consumer_verified": {
+        "id": "game.resolution",
+        "route": "game",
+        "test": "every_choice_reaches_its_readers"
+      },
+      "default": "default",
+      "default_by": [],
+      "domain": {
+        "kind": "enum",
+        "values": [
+          "default",
+          "5120x2160",
+          "3840x2160",
+          "5120x1440",
+          "3440x1440",
+          "2560x1440",
+          "1920x1080",
+          "1664x936",
+          "1280x720"
+        ]
+      },
+      "env": "VELO_RESOLUTION",
+      "group": "look.tab.display",
+      "help": "resolution.help",
+      "ini": {
+        "file": "game_settings",
+        "key": "resolution",
+        "section": "picture"
+      },
+      "key": "resolution",
+      "label": "resolution",
+      "lock_env": true,
+      "order": 1,
+      "owner": "game",
+      "page": "picture",
+      "preset": true,
+      "rebuilds_shaders": false,
+      "surfaces": [
+        "launcher",
+        "f10"
+      ],
+      "tier": "simple",
+      "when": "start"
+    }
+  ]
+}

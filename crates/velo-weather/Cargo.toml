@@ -1,0 +1,36 @@
+[package]
+name = "velo-weather"
+description = "Varied weather (VELO_WEATHER=varied), ported from Beer 0.13.0 (Foxhound) and its vendored GPL-3.0-or-later source"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+build = "build.rs"
+
+[dependencies]
+tracing.workspace = true
+windows-sys = { workspace = true, features = [
+    "Win32_Foundation",
+    "Win32_System_Diagnostics_Debug",
+    "Win32_System_Memory",
+    "Win32_System_SystemInformation",
+    "Win32_System_Threading",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+[target.'cfg(windows)'.dependencies]
+velo-loader.workspace = true
+
+[build-dependencies]
+# The guarded calls into the game (`src/guard.c`: MSVC structured exception handling).
+cc = "1"
+
+[features]
+# Development mode: a fast clock, keys, a status line and a detailed log, the tour of the rain
+# types and a forced weather (`VELO_WEATHER_DEV`, `VELO_WEATHER_FORCE`).
+diagnostics = []
+
+[lints]
+workspace = true

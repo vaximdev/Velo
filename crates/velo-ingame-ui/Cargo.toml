@@ -1,0 +1,12 @@
+[package]
+name = "velo-ingame-ui"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+velo-settings-core.workspace = true
+velo-ui.workspace = true
+
+[dev-dependencies]
+velo-ui = { workspace = true, features = ["soft"] }

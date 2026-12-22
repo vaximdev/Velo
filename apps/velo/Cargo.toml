@@ -1,0 +1,54 @@
+[package]
+name = "velo"
+description = "Command-line front end: inspect, census, convert, run."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+velo-core.workspace = true
+velo-pe.workspace = true
+velo-loader.workspace = true
+velo-hle.workspace = true
+velo-shader = { workspace = true, features = ["host"] }
+velo-game.workspace = true
+velo-pipeline.workspace = true
+velo-recomp.workspace = true
+velo-weather.workspace = true
+# Only for the diagnostics build's counting allocator (`main.rs` `HEAP`).
+velo-gpu.workspace = true
+mimalloc.workspace = true
+anyhow.workspace = true
+blake3.workspace = true
+iced-x86.workspace = true
+memchr.workspace = true
+clap.workspace = true
+walkdir.workspace = true
+velo-tracy.workspace = true
+tracing.workspace = true
+windows-sys = { workspace = true, features = ["Win32_Foundation", "Win32_System_LibraryLoader", "Win32_System_SystemInformation", "Win32_System_Threading"] }
+
+[features]
+# Debug-level logs and the debugging switches (frame capture, stack dumps,
+# the host debug layer, scripted keys). Off in a plain release build.
+diagnostics = [
+    "velo-core/diagnostics",
+    "velo-gpu/diagnostics",
+    "velo-hle/diagnostics",
+    "velo-loader/diagnostics",
+    "velo-shader/diagnostics",
+    "velo-weather/diagnostics",
+]
+# A Tracy profiler client (`velo-tracy`): zones, frame marks, plots and
+# thread names for `tracy-profiler` or `tracy-capture` to read. Off in the
+# release and diag builds.
+tracy = ["velo-tracy/tracy"]
+# NVIDIA's Aftermath on Windows (`velo-gpu` `aftermath.rs`, `VELO_AFTERMATH`): built only
+# when asked for (`--features aftermath`).
+aftermath = ["velo-hle/aftermath"]
+# Flush LLVM PGO counters before TerminateProcess during -Cprofile-generate runs.
+
+[lints]
+workspace = true

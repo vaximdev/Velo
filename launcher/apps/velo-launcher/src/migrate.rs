@@ -1904,6 +1904,8 @@ dlc_old = 1
             ("v0.8.0", "v0.8.1"),
             ("v0.8.1", "v0.8.0"),
             ("v0.8.0-rc1", "v0.8.0"),
+            ("v0.8.1", "v1.0.0"),
+            ("v1.0.0", "v1.0.0"),
             ("v0.7.1", "v0.7.0"),
         ] {
             let setup_result = setup(Some(pack(pack_tag)))?;
@@ -1923,6 +1925,7 @@ dlc_old = 1
         mixed["compat_version"] = "v0.7.0".into();
         for (manifest, runtime) in [
             (Some(pack("v0.7.0")), "v0.8.0"),
+            (Some(pack("v0.7.0")), "v1.0.0"),
             (Some(pack("v0.8.0")), "v0.7.0"),
             (Some(pack("v0.6.3")), "v0.8.0"),
             (Some(pack("v0.9.0")), "v0.8.0"),

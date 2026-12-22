@@ -173,6 +173,7 @@ fn self_test() -> Result<()> {
     ensure!(legacy::identify(legacy::V06, "velo.exe", "fork").is_none());
     ensure!(
         legacy::check_engine_version("v0.8.0").native_series() == Some((0, 8))
+            && legacy::load_for("v1.0.0").is_ok()
             && legacy::load_for("v0.8.0").is_ok()
             && legacy::load_for("v0.7.0").is_ok()
             && legacy::load_for("v0.9.0").is_err()
@@ -229,7 +230,7 @@ fn self_test() -> Result<()> {
     )?;
     ensure!(arguments[0] == "run" && arguments[2] == "--execute");
     println!(
-        "PASS v0.8.0 runtimes=0.8,0.7,0.6 semver=unlocked rules={} undo=ok cap144=14468us migration=ok decline=20 matrix=24 spawn=0",
+        "PASS v1.0.0 runtimes=1.0,0.8,0.7,0.6 semver=unlocked rules={} undo=ok cap144=14468us migration=ok decline=20 matrix=24 spawn=0",
         load_result.rules.rules.len()
     );
     Ok(())

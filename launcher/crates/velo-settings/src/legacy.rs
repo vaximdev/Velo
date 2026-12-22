@@ -6,7 +6,7 @@ pub const V06_V3: &str = "516ab4598a7ffec2cd3be7a88606a6dc07d7fd79845cc230afef5a
 pub const V06_ZEN: &str = "5d0e3b2dc0fe6e9b36a988041c08bc15e5d77393da1495e5be8fdcb29d0a4764";
 
 pub const REQUIREMENT: &str =
-    "This launcher requires a v0.8.x (or compatible v0.7.x or v0.6.x) runtime install.";
+    "This launcher requires a v1.0.x (or compatible v0.8.x, v0.7.x or v0.6.x) runtime install.";
 
 /// Parse an engine version tag (`"v0.7.0"`, `"0.7.1-rc1"`, `"v0.7"`, `"v0.6.3"`, etc.) into semver.
 pub fn parse_engine_version(marker: &str) -> Option<semver::Version> {
@@ -34,6 +34,7 @@ pub fn parse_engine_version(marker: &str) -> Option<semver::Version> {
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum EngineCompat {
+    /// v0.8.x, and v1.0.x, which is the same runtime under Velo's own number.
     V08(semver::Version),
     V07(semver::Version),
     V06Legacy(semver::Version),
@@ -41,9 +42,11 @@ pub enum EngineCompat {
 }
 
 impl EngineCompat {
+    /// Runtimes of one series can use each other's shader packs.
     pub fn native_series(&self) -> Option<(u64, u64)> {
         match self {
-            EngineCompat::V08(v) | EngineCompat::V07(v) => Some((v.major, v.minor)),
+            EngineCompat::V08(_) => Some((0, 8)),
+            EngineCompat::V07(_) => Some((0, 7)),
             EngineCompat::V06Legacy(_) | EngineCompat::Unsupported(_) => None,
         }
     }
@@ -55,7 +58,12 @@ impl EngineCompat {
 
 pub fn check_engine_version(marker: &str) -> EngineCompat {
     match parse_engine_version(marker) {
-        Some(engine_version) if engine_version.major == 0 && engine_version.minor == 8 => {
+        Some(engine_version)
+            if matches!(
+                (engine_version.major, engine_version.minor),
+                (1, 0) | (0, 8)
+            ) =>
+        {
             EngineCompat::V08(engine_version)
         }
         Some(engine_version) if engine_version.major == 0 && engine_version.minor == 7 => {
@@ -312,7 +320,17 @@ mod tests {
 
     #[test]
     fn v08_runtimes_are_native_while_v07_and_v06_stay_supported() {
-        for marker in ["v0.8.0", "0.8.1", "v0.8.1-hotfix.1", "v0.8.0-rc1", "v0.8"] {
+        for marker in [
+            "v0.8.0",
+            "0.8.1",
+            "v0.8.1-hotfix.1",
+            "v0.8.0-rc1",
+            "v0.8",
+            "v1.0.0",
+            "1.0.0",
+            "V1.0.0",
+            "v1.0.3",
+        ] {
             let compat = check_engine_version(marker);
             assert!(matches!(compat, EngineCompat::V08(_)), "{marker}");
             assert!(compat.is_native(), "{marker}");
@@ -361,7 +379,9 @@ mod tests {
             );
             assert_eq!(identify(marker, "velo.exe", "anyhash"), None, "{marker}");
         }
-        for marker in ["v0.5.0", "v0.9.0", "1.0.0", "v1.8.0", "v0.80.0", "garbage"] {
+        for marker in [
+            "v0.5.0", "v0.9.0", "v1.1.0", "v1.8.0", "v2.0.0", "v0.80.0", "garbage",
+        ] {
             let compat = check_engine_version(marker);
             assert!(matches!(compat, EngineCompat::Unsupported(_)), "{marker}");
             assert!(!compat.is_native(), "{marker}");

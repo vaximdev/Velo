@@ -523,7 +523,7 @@ pub struct LaunchPlan {
 
 #[test]
 fn play_uses_verified_engine_capabilities_and_migrates_under_its_launch_lock() -> Result<()> {
-    for version in ["v0.8.0", "v0.7.0-ux-preview", "v0.6.3"] {
+    for version in ["v1.0.0", "v0.8.0", "v0.7.0-ux-preview", "v0.6.3"] {
         let folder = tempfile::tempdir()?;
         let root = folder.path();
         fs::create_dir_all(root.join("bin"))?;

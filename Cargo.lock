@@ -775,7 +775,7 @@ checksum = "ba73ea9cf16a25df0c8caa16c51acb937d5712a8429db78a3ee29d5dcacd3a65"
 
 [[package]]
 name = "velo"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "anyhow",
  "blake3",
@@ -801,7 +801,7 @@ dependencies = [
 
 [[package]]
 name = "velo-core"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "anyhow",
  "thiserror",
@@ -812,18 +812,18 @@ dependencies = [
 
 [[package]]
 name = "velo-deflate"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "cc",
 ]
 
 [[package]]
 name = "velo-formats"
-version = "0.1.0"
+version = "1.0.0"
 
 [[package]]
 name = "velo-game"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "memchr",
  "thiserror",
@@ -837,7 +837,7 @@ dependencies = [
 
 [[package]]
 name = "velo-gpu"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "anyhow",
  "blake3",
@@ -859,7 +859,7 @@ dependencies = [
 
 [[package]]
 name = "velo-hle"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "blake3",
  "loom",
@@ -882,7 +882,7 @@ dependencies = [
 
 [[package]]
 name = "velo-ingame-ui"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "velo-settings-core",
  "velo-ui",
@@ -890,7 +890,7 @@ dependencies = [
 
 [[package]]
 name = "velo-loader"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "anyhow",
  "blake3",
@@ -905,7 +905,7 @@ dependencies = [
 
 [[package]]
 name = "velo-pe"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "object",
  "thiserror",
@@ -913,7 +913,7 @@ dependencies = [
 
 [[package]]
 name = "velo-pipeline"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "anyhow",
  "blake3",
@@ -925,7 +925,7 @@ dependencies = [
 
 [[package]]
 name = "velo-recomp"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "blake3",
  "tracing",
@@ -939,7 +939,7 @@ version = "0.1.0"
 
 [[package]]
 name = "velo-shader"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "blake3",
  "thiserror",
@@ -952,7 +952,7 @@ dependencies = [
 
 [[package]]
 name = "velo-tracy"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "tracy-client",
  "tracy-client-sys",
@@ -961,7 +961,7 @@ dependencies = [
 
 [[package]]
 name = "velo-ui"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "bytemuck",
  "fontdue",
@@ -971,7 +971,7 @@ dependencies = [
 
 [[package]]
 name = "velo-ui-d3d12"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "bytemuck",
  "sha2",
@@ -981,7 +981,7 @@ dependencies = [
 
 [[package]]
 name = "velo-weather"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "cc",
  "tracing",
